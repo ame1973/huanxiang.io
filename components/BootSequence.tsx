@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const ASCII = String.raw`
  _   _                     __  __ _
@@ -17,41 +17,87 @@ const BOOT_LINES = [
   'starting terminal ....... OK',
 ];
 
+const SHUTDOWN_LINES = [
+  'Broadcast message from huanxiang@portal:',
+  'The system is going down for reboot NOW!',
+  'stopping terminal ....... OK',
+  'unmounting /products .... OK',
+  'system halted.',
+];
+
+type Phase = 'idle' | 'shutdown' | 'off' | 'boot';
+
 export default function BootSequence() {
-  const [bootLines, setBootLines] = useState<string[]>([]);
-  const [booting, setBooting] = useState(false);
+  const [phase, setPhase] = useState<Phase>('idle');
+  const [lines, setLines] = useState<string[]>([]);
   const [matrix, setMatrix] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // Boot sequence once per session; click or any key skips. Reduced motion skips entirely.
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
+  }, []);
+
+  const playBoot = useCallback(() => {
+    clearTimers();
+    setPhase('boot');
+    setLines([]);
+    BOOT_LINES.forEach((line, i) => {
+      timersRef.current.push(
+        setTimeout(() => setLines((prev) => [...prev, line]), 460 * (i + 1)),
+      );
+    });
+    timersRef.current.push(
+      setTimeout(() => {
+        setPhase('idle');
+        sessionStorage.setItem('portal-booted', '1');
+      }, 460 * BOOT_LINES.length + 900),
+    );
+  }, [clearTimers]);
+
+  const playReboot = useCallback(() => {
+    clearTimers();
+    setPhase('shutdown');
+    setLines([]);
+    SHUTDOWN_LINES.forEach((line, i) => {
+      timersRef.current.push(
+        setTimeout(() => setLines((prev) => [...prev, line]), 420 * (i + 1)),
+      );
+    });
+    const haltAt = 420 * SHUTDOWN_LINES.length + 600;
+    timersRef.current.push(setTimeout(() => setPhase('off'), haltAt));
+    timersRef.current.push(setTimeout(playBoot, haltAt + 1100));
+  }, [clearTimers, playBoot]);
+
+  const skip = useCallback(() => {
+    clearTimers();
+    setPhase('idle');
+    sessionStorage.setItem('portal-booted', '1');
+  }, [clearTimers]);
+
+  // Boot once per session on first load; reduced motion skips it.
   useEffect(() => {
     if (sessionStorage.getItem('portal-booted')) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       sessionStorage.setItem('portal-booted', '1');
       return;
     }
-    setBooting(true);
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    BOOT_LINES.forEach((line, i) => {
-      timers.push(setTimeout(() => setBootLines((prev) => [...prev, line]), 460 * (i + 1)));
-    });
-    timers.push(
-      setTimeout(() => {
-        setBooting(false);
-        sessionStorage.setItem('portal-booted', '1');
-      }, 460 * BOOT_LINES.length + 900),
-    );
-    const skip = () => {
-      timers.forEach(clearTimeout);
-      setBooting(false);
-      sessionStorage.setItem('portal-booted', '1');
-    };
+    playBoot();
+  }, [playBoot]);
+
+  // Reboot button / terminal `reboot` command.
+  useEffect(() => {
+    window.addEventListener('portal-reboot', playReboot);
+    return () => window.removeEventListener('portal-reboot', playReboot);
+  }, [playReboot]);
+
+  // Any key skips shutdown/boot.
+  useEffect(() => {
+    if (phase === 'idle') return;
     window.addEventListener('keydown', skip, { once: true });
-    return () => {
-      timers.forEach(clearTimeout);
-      window.removeEventListener('keydown', skip);
-    };
-  }, []);
+    return () => window.removeEventListener('keydown', skip);
+  }, [phase, skip]);
 
   // Konami code → matrix rain.
   useEffect(() => {
@@ -99,21 +145,22 @@ export default function BootSequence() {
 
   return (
     <>
-      {booting && (
+      {phase !== 'idle' && (
         <div
-          className="boot-overlay"
+          className={`boot-overlay${phase === 'off' ? ' screen-off' : ''}`}
           role="presentation"
-          onClick={() => {
-            setBooting(false);
-            sessionStorage.setItem('portal-booted', '1');
-          }}
+          onClick={skip}
         >
-          <pre className="ascii" aria-hidden="true">{ASCII}</pre>
-          <div className="boot-lines">
-            {bootLines.map((line) => (
-              <div key={line}>{line}</div>
-            ))}
-          </div>
+          {phase === 'boot' && (
+            <pre className="ascii" aria-hidden="true">{ASCII}</pre>
+          )}
+          {phase !== 'off' && (
+            <div className="boot-lines">
+              {lines.map((line) => (
+                <div key={line}>{line}</div>
+              ))}
+            </div>
+          )}
         </div>
       )}
       {matrix && (

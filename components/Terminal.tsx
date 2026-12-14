@@ -12,6 +12,7 @@ const HELP: Record<Locale, string[]> = {
     '  open eva        open EVA Archive',
     '  contact         how to reach me',
     '  lang zh | en    switch language',
+    '  reboot          shutdown, then boot again',
     '  clear           clear output',
   ],
   'zh-Hant': [
@@ -22,6 +23,7 @@ const HELP: Record<Locale, string[]> = {
     '  open eva        開啟 EVA Archive',
     '  contact         聯絡方法',
     '  lang zh | en    切換語言',
+    '  reboot          關機再重新開機',
     '  clear           清除輸出',
   ],
 };

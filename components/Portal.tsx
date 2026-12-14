@@ -5,6 +5,7 @@ import LangLink from '@/components/LangLink';
 import ThemeSwitcher from '@/components/ThemeSwitcher';
 import BootSequence from '@/components/BootSequence';
 import CopyEmail from '@/components/CopyEmail';
+import RebootButton from '@/components/RebootButton';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -48,6 +49,7 @@ export default async function Portal({ locale }: { locale: Locale }) {
           <a href="#products">{t.productsTitle}</a>
           <a href="#contact">{t.contactTitle}</a>
           <ThemeSwitcher locale={locale} />
+          <RebootButton />
           <LangLink locale={locale} href={t.langHref} label={t.langLabel} />
         </nav>
       </header>
