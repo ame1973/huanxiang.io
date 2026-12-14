@@ -3,10 +3,10 @@ import Portal from '@/components/Portal';
 
 export const metadata: Metadata = {
   title: 'HuanXiang / Jimmy',
-  description: '我鍾意將腦入面嘅小諗法，慢慢做成真係用得着嘅嘢。Nexa Home 與 EVA Archive。',
+  description: '專注開發自架軟件與多語言平台，重視可靠性與長期維護。Nexa Home 與 EVA Archive。',
   openGraph: {
     title: 'HuanXiang / Jimmy',
-    description: '我鍾意將腦入面嘅小諗法，慢慢做成真係用得着嘅嘢。Nexa Home 與 EVA Archive。',
+    description: '專注開發自架軟件與多語言平台，重視可靠性與長期維護。Nexa Home 與 EVA Archive。',
     url: 'https://huanxiang.io/zh-Hant/',
     siteName: 'huanxiang.io',
     type: 'website',

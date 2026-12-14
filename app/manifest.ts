@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: 'HuanXiang / Jimmy',
     short_name: 'huanxiang.io',
-    description: 'I like turning little ideas into things people actually use.',
+    description: 'I build self-hosted software and multilingual platforms, engineered for reliability and long-term maintenance.',
     start_url: '/',
     display: 'standalone',
     background_color: '#070907',

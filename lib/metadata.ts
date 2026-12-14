@@ -3,10 +3,10 @@ import type { Metadata } from 'next';
 export const baseMetadata: Metadata = {
   metadataBase: new URL('https://huanxiang.io'),
   title: 'HuanXiang / Jimmy',
-  description: 'I like turning little ideas into things people actually use. Nexa Home and EVA Archive.',
+  description: 'I build self-hosted software and multilingual platforms, engineered for reliability and long-term maintenance. Nexa Home and EVA Archive.',
   openGraph: {
     title: 'HuanXiang / Jimmy',
-    description: 'I like turning little ideas into things people actually use. Nexa Home and EVA Archive.',
+    description: 'I build self-hosted software and multilingual platforms, engineered for reliability and long-term maintenance. Nexa Home and EVA Archive.',
     url: 'https://huanxiang.io',
     siteName: 'huanxiang.io',
     type: 'website',
