@@ -323,3 +323,12 @@ body.crt::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,0.10) 0
 @media (prefers-reduced-motion: reduce) {
   .crt-screen, .crt-rollbar, .block-cursor { animation: none !important; }
 }
+.lang-switch { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); padding: 6px 10px; font-size: 12.5px; color: var(--muted); text-decoration: none; }
+.lang-switch:hover { border-color: var(--green-dim); color: var(--text); }
+.lang-switch .active { color: var(--green); font-weight: 700; text-shadow: 0 0 6px rgba(141,255,138,0.6); }
+.lang-sep { color: var(--line); }
+.in-dev-card { display: block; text-decoration: none; color: inherit; }
+.in-dev-card h3 { font-size: 21px; margin: 12px 0 8px; }
+.in-dev-card:hover { border-color: var(--green-dim); transform: translateY(-2px); }
+.in-dev-link { color: var(--green-dim); margin-top: 14px; }
+.in-dev-card:hover .in-dev-link { color: var(--green); }

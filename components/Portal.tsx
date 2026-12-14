@@ -168,21 +168,24 @@ export default async function Portal({ locale }: { locale: Locale }) {
           </h2>
           <p className="intro">{t.inDevText}</p>
           <div className="grid in-dev-grid">
-            {[1, 2, 3].map((n) => (
-              <article className="card silhouette" key={n} aria-label={`${t.inDevStatus} ${n}`}>
+            {t.inDevProjects.map((project) => (
+              <a
+                className="card in-dev-card"
+                key={project.dir}
+                href={project.repo}
+                target="_blank"
+                rel="noreferrer"
+              >
                 <div className="card-head">
-                  <span className="dir">./[redacted]</span>
+                  <span className="dir">{project.dir}</span>
                   <span className="status">{t.inDevStatus}</span>
                 </div>
-                <div className="silhouette-bars" aria-hidden="true">
-                  <span style={{ width: '62%' }} />
-                  <span style={{ width: '84%' }} />
-                  <span style={{ width: '47%' }} />
-                </div>
-                <p className="desc">
-                  <span className="sigil">$</span> status: building<span className="cursor" aria-hidden="true" />
+                <h3>{project.name}</h3>
+                <p className="desc">{project.blurb}</p>
+                <p className="desc in-dev-link">
+                  <span className="sigil">$</span> open github ↗
                 </p>
-              </article>
+              </a>
             ))}
           </div>
         </section>
