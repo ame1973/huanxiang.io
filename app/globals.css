@@ -332,3 +332,7 @@ body.crt::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,0.10) 0
 .in-dev-card:hover { border-color: var(--green-dim); transform: translateY(-2px); }
 .in-dev-link { color: var(--green-dim); margin-top: 14px; }
 .in-dev-card:hover .in-dev-link { color: var(--green); }
+.icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 36px; height: 32px; background: transparent; border: 1px solid var(--line); color: var(--muted); cursor: pointer; padding: 0; }
+.icon-btn:hover { border-color: var(--green-dim); color: var(--green); }
+.icon-btn.active { color: var(--green); border-color: var(--green-dim); box-shadow: 0 0 8px rgba(141,255,138,0.25), inset 0 0 8px rgba(141,255,138,0.12); }
+.reboot-btn:hover svg { transform: rotate(-40deg); transition: transform 0.25s ease; }

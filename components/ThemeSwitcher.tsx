@@ -46,8 +46,19 @@ export default function ThemeSwitcher({ locale }: { locale: Locale }) {
           onClick={() => pick(t)}
         />
       ))}
-      <button type="button" className="crt-toggle" aria-pressed={crt} onClick={toggleCrt}>
-        CRT {crt ? 'on' : 'off'}
+      <button
+        type="button"
+        className={`icon-btn crt-btn${crt ? ' active' : ''}`}
+        aria-pressed={crt}
+        aria-label={crt ? 'CRT on — click to turn off' : 'CRT off — click to turn on'}
+        title={crt ? 'CRT on' : 'CRT off'}
+        onClick={toggleCrt}
+      >
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="13" rx="2" />
+          <path d="M7 8.5h10M7 11.5h10M7 14.5h6" strokeWidth="1.3" />
+          <path d="M9 21h6M12 17v4" />
+        </svg>
       </button>
     </span>
   );
