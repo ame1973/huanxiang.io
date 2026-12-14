@@ -33,15 +33,22 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const startedRef = useRef(false);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // On load, auto-type `ls ~/products` and run it, like a real terminal session.
+  // On load, auto-type `whoami` and run it, like a real terminal session.
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
-    const cmd = 'ls ~/products';
+    const cmd = 'whoami';
     const hint = locale === 'en' ? 'type "help" for more commands' : '輸入 "help" 睇更多指令';
     const finish = () => {
       setValue('');
-      setLines([`$ ${cmd}`, 'nexa-home    eva-archive', hint]);
+      setLines([
+        `$ ${cmd}`,
+        'HuanXiang / Jimmy',
+        locale === 'en'
+          ? 'I build practical software products and tools.'
+          : '我開發實用的軟件產品與工具。',
+        hint,
+      ]);
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       finish();

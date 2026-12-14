@@ -56,9 +56,6 @@ export default async function Portal({ locale }: { locale: Locale }) {
               <span className="window-title">huanxiang@portal: ~</span>
             </div>
             <div className="hero-body">
-              <p className="cmd">
-                <span className="sigil">$</span> {t.whoami}
-              </p>
               <div className="identity">
                 {/* GitHub avatar, kept in sync with the GitHub profile. */}
                 <img
