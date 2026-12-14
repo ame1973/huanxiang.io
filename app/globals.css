@@ -380,3 +380,4 @@ a { color: var(--green); }
 .crt-btn.active::before { content: ''; position: absolute; right: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--on-accent); }
 .lang-switch { text-transform: none; gap: 7px; padding: 0 12px; border-radius: 2px; letter-spacing: 0.04em; }
 .lang-switch span { line-height: 1; }
+.topbar .lang-switch, .topbar .lang-switch span { text-transform: none !important; font-family: inherit; }
