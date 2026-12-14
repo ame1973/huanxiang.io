@@ -373,3 +373,8 @@ a { color: var(--green); }
   .card h3 { font-size: 22px; }
   .topbar, .activity, .interactive-terminal, .boot-lines { font-size: var(--fs-xs); }
 }
+.boot-overlay .ascii { font-family: inherit; white-space: pre; line-height: 1.18; letter-spacing: 0; width: fit-content; margin-left: auto; margin-right: auto; text-align: left; }
+.crt-btn { position: relative; opacity: 0.45; }
+.crt-btn.active { opacity: 1; background: var(--green); color: var(--on-accent); border-color: var(--green); box-shadow: 0 0 12px var(--glow); }
+.crt-btn:not(.active)::after { content: ''; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; background: currentColor; transform: rotate(-24deg); }
+.crt-btn.active::before { content: ''; position: absolute; right: 3px; top: 3px; width: 5px; height: 5px; border-radius: 50%; background: var(--on-accent); }
