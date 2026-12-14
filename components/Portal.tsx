@@ -76,10 +76,6 @@ export default async function Portal({ locale }: { locale: Locale }) {
                 </div>
               </div>
               <p className="intro">{t.intro}</p>
-              <p className="cmd muted">
-                <span className="sigil">$</span> {t.productsCmd}
-                <span className="cursor" aria-hidden="true" />
-              </p>
               <Terminal locale={locale} />
             </div>
           </div>
@@ -98,7 +94,7 @@ export default async function Portal({ locale }: { locale: Locale }) {
                 </div>
                 <h3>{p.name}</h3>
                 <p className="summary">{p.summary}</p>
-                <a className="shot" href={p.site} aria-label={p.name}>
+                <a className={`shot ${p.imageFit}`} href={p.site} aria-label={p.name}>
                   <img src={p.image} alt={p.imageAlt} loading="lazy" width={1100} height={619} />
                 </a>
                 {(statuses[i].latestRelease || statuses[i].updatedAt || statuses[i].stars !== null) && (

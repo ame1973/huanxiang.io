@@ -130,3 +130,5 @@ footer {
 .interactive-terminal input::placeholder { color: #4a6b48; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .not-found { padding-top: 48px; }
+.shot.contain { background: #000; }
+.shot.contain img { object-fit: contain; object-position: center; }

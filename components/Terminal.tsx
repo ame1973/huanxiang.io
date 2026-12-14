@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { Locale } from '@/lib/content';
 
 const HELP: Record<Locale, string[]> = {
@@ -27,11 +27,40 @@ const HELP: Record<Locale, string[]> = {
 };
 
 export default function Terminal({ locale }: { locale: Locale }) {
-  const [lines, setLines] = useState<string[]>([
-    locale === 'en' ? 'type "help" and press Enter' : '輸入 "help" 再按 Enter',
-  ]);
+  const [lines, setLines] = useState<string[]>([]);
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const startedRef = useRef(false);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  // On load, auto-type `ls ~/products` and run it, like a real terminal session.
+  useEffect(() => {
+    if (startedRef.current) return;
+    startedRef.current = true;
+    const cmd = 'ls ~/products';
+    const hint = locale === 'en' ? 'type "help" for more commands' : '輸入 "help" 睇更多指令';
+    const finish = () => {
+      setValue('');
+      setLines([`$ ${cmd}`, 'nexa-home    eva-archive', hint]);
+    };
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      finish();
+      return;
+    }
+    let i = 0;
+    const tick = () => {
+      i += 1;
+      setValue(cmd.slice(0, i));
+      if (i < cmd.length) {
+        timersRef.current.push(setTimeout(tick, 55));
+      } else {
+        timersRef.current.push(setTimeout(finish, 350));
+      }
+    };
+    timersRef.current.push(setTimeout(tick, 450));
+    return () => timersRef.current.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function run(raw: string) {
     const cmd = raw.trim().toLowerCase();
@@ -89,7 +118,10 @@ export default function Terminal({ locale }: { locale: Locale }) {
           id="terminal-input"
           ref={inputRef}
           value={value}
-          onChange={(e) => setValue(e.target.value)}
+          onChange={(e) => {
+            timersRef.current.forEach(clearTimeout);
+            setValue(e.target.value);
+          }}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
