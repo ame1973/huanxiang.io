@@ -102,7 +102,7 @@ export default async function Portal({ locale }: { locale: Locale }) {
                 <a className={`shot ${p.imageFit}`} href={p.site} aria-label={p.name}>
                   <img src={p.image} alt={p.imageAlt} loading="lazy" width={1100} height={619} />
                 </a>
-                {(statuses[i].latestRelease || statuses[i].updatedAt || statuses[i].stars !== null) && (
+                {(statuses[i].latestRelease || statuses[i].updatedAt) && (
                   <p className="repo-status">
                     {statuses[i].latestRelease && (
                       <span>{t.latest} {statuses[i].latestRelease}{fmtDate(statuses[i].releaseDate, locale) ? ` · ${fmtDate(statuses[i].releaseDate, locale)}` : ''}</span>
@@ -110,7 +110,6 @@ export default async function Portal({ locale }: { locale: Locale }) {
                     {!statuses[i].latestRelease && statuses[i].updatedAt && (
                       <span>{t.updated} {fmtDate(statuses[i].updatedAt, locale)}</span>
                     )}
-                    {statuses[i].stars !== null && <span>★ {statuses[i].stars}</span>}
                   </p>
                 )}
                 <p className="desc">{p.description}</p>
