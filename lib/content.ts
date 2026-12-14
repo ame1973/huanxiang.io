@@ -7,7 +7,7 @@ export const content = {
     whoami: 'whoami',
     name: 'HuanXiang',
     aka: 'Jimmy',
-    tagline: 'I build self-hosted software and multilingual platforms, engineered for reliability and long-term maintenance.',
+    tagline: 'Self-hosted software, built to last.',
     intro:
       'A collection of the products I design, build and maintain — self-hosted tools and multilingual archives, built to stay useful for years.',
     productsCmd: 'ls ~/products',
@@ -86,7 +86,7 @@ export const content = {
     whoami: 'whoami',
     name: 'HuanXiang',
     aka: 'Jimmy',
-    tagline: '專注開發自架軟件與多語言平台，重視可靠性與長期維護。',
+    tagline: '自架軟件，長久運行。',
     intro: '呢度匯集我設計、開發同維護嘅產品——自架工具與多語言資料站，全部以長期穩定可用為目標。',
     productsCmd: 'ls ~/products',
     productsTitle: '產品',
