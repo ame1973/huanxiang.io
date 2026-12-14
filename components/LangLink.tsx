@@ -3,7 +3,7 @@
 import { useEffect } from 'react';
 import type { Locale } from '@/lib/content';
 
-/** Compact EN / 繁 switch that remembers the manual choice; English stays the first-visit default. */
+/** Compact EN / ZH switch that remembers the manual choice; English stays the first-visit default. */
 export default function LangLink({
   locale,
   href,
@@ -31,7 +31,7 @@ export default function LangLink({
     >
       <span className={locale === 'en' ? 'active' : undefined}>EN</span>
       <span className="lang-sep" aria-hidden="true">|</span>
-      <span className={locale === 'zh-Hant' ? 'active' : undefined}>繁</span>
+      <span className={locale === 'zh-Hant' ? 'active' : undefined}>ZH</span>
     </a>
   );
 }
