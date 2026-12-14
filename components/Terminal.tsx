@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import type { Locale } from '@/lib/content';
+import { content, type Locale } from '@/lib/content';
 
 const HELP: Record<Locale, string[]> = {
   en: [
@@ -52,9 +52,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
       setLines([
         `$ ${cmd}`,
         'HuanXiang / Jimmy',
-        locale === 'en'
-          ? 'I build practical software products and tools.'
-          : '我開發實用的軟件產品與工具。',
+        content[locale].tagline,
         hint,
       ]);
     };

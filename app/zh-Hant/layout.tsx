@@ -7,7 +7,7 @@ import '../globals.css';
 
 export const metadata: Metadata = {
   ...baseMetadata,
-  description: '我開發實用的軟件產品與工具。Nexa Home 與 EVA Archive。',
+  description: '我鍾意將腦入面嘅小諗法，慢慢做成真係用得着嘅嘢。Nexa Home 與 EVA Archive。',
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
