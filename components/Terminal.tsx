@@ -32,6 +32,12 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const [lines, setLines] = useState<string[]>([]);
   const [value, setValue] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
+  const outputRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = outputRef.current;
+    if (el) el.scrollTop = el.scrollHeight;
+  }, [lines]);
   const startedRef = useRef(false);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
@@ -105,7 +111,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
 
   return (
     <div className="interactive-terminal" onClick={() => inputRef.current?.focus()}>
-      <div className="terminal-output" role="log" aria-live="polite">
+      <div className="terminal-output" role="log" aria-live="polite" ref={outputRef}>
         {lines.map((line, i) => (
           <div key={i}>{line}</div>
         ))}

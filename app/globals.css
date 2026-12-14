@@ -269,3 +269,15 @@ img { max-width: 100%; }
   .avatar { width: 60px; height: 60px; }
   .topbar nav { gap: 6px 10px; font-size: 12.5px; }
 }
+
+/* Fixes from device-browser visual check */
+body.crt::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,0.10) 0 1px, transparent 1px 3px); }
+.terminal-output { max-height: 260px; scroll-behavior: smooth; }
+.interactive-terminal form { padding: 6px 0 2px; }
+.interactive-terminal input { padding: 6px 0; }
+.interactive-terminal input::placeholder { color: #7fa37c; }
+@media (max-width: 640px) {
+  .topbar nav a[href='#products'], .topbar nav a[href='#contact'] { display: none; }
+  .topbar nav { flex-wrap: nowrap; justify-content: space-between; }
+  .terminal-output { max-height: 220px; }
+}
