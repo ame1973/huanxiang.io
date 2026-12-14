@@ -26,3 +26,38 @@ export async function getRepoStatus(repo: string): Promise<RepoStatus> {
     return fallback;
   }
 }
+
+export interface CommitEntry {
+  repo: string;
+  message: string;
+  date: string;
+  url: string;
+}
+
+/** Recent commits for the two public products only. */
+export async function getRecentCommits(repos: string[], perRepo = 3): Promise<CommitEntry[]> {
+  const all: CommitEntry[] = [];
+  await Promise.all(
+    repos.map(async (repo) => {
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${repo}/commits?per_page=${perRepo}`,
+          { headers: { Accept: 'application/vnd.github+json' } },
+        );
+        if (!res.ok) return;
+        const json = await res.json();
+        for (const c of json) {
+          all.push({
+            repo: repo.split('/')[1],
+            message: String(c.commit?.message ?? '').split('\n')[0],
+            date: c.commit?.author?.date ?? '',
+            url: c.html_url ?? `https://github.com/${repo}`,
+          });
+        }
+      } catch {
+        /* activity section simply shows fewer entries */
+      }
+    }),
+  );
+  return all.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+}

@@ -1,7 +1,10 @@
 import { content, type Locale } from '@/lib/content';
-import { getRepoStatus } from '@/lib/github';
+import { getRepoStatus, getRecentCommits } from '@/lib/github';
 import Terminal from '@/components/Terminal';
 import LangLink from '@/components/LangLink';
+import ThemeSwitcher from '@/components/ThemeSwitcher';
+import BootSequence from '@/components/BootSequence';
+import CopyEmail from '@/components/CopyEmail';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -32,8 +35,10 @@ function fmtDate(iso: string | null, locale: Locale): string | null {
 export default async function Portal({ locale }: { locale: Locale }) {
   const t = content[locale];
   const statuses = await Promise.all(t.products.map((p) => getRepoStatus(p.repoSlug)));
+  const commits = await getRecentCommits(t.products.map((p) => p.repoSlug));
   return (
     <div className="shell">
+      <BootSequence />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="topbar">
         <a className="brand" href={locale === 'en' ? '/' : '/zh-Hant/'}>
@@ -42,6 +47,7 @@ export default async function Portal({ locale }: { locale: Locale }) {
         <nav aria-label="Primary">
           <a href="#products">{t.productsTitle}</a>
           <a href="#contact">{t.contactTitle}</a>
+          <ThemeSwitcher locale={locale} />
           <LangLink locale={locale} href={t.langHref} label={t.langLabel} />
         </nav>
       </header>
@@ -134,6 +140,51 @@ export default async function Portal({ locale }: { locale: Locale }) {
           </div>
         </section>
 
+        {commits.length > 0 && (
+          <section id="activity" aria-labelledby="activity-title">
+            <h2 id="activity-title" className="section-title">
+              <span className="sigil">#</span> {t.activityTitle}
+            </h2>
+            <p className="cmd">
+              <span className="sigil">$</span> git log --products -{commits.length}
+            </p>
+            <ul className="activity">
+              {commits.map((c) => (
+                <li key={c.url}>
+                  <span className="activity-date">{c.date.slice(0, 10)}</span>
+                  <span className="activity-repo">{c.repo}</span>
+                  <a href={c.url}>{c.message}</a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        <section id="in-development" aria-labelledby="in-dev-title">
+          <h2 id="in-dev-title" className="section-title">
+            <span className="sigil">#</span> {t.inDevTitle}
+          </h2>
+          <p className="intro">{t.inDevText}</p>
+          <div className="grid in-dev-grid">
+            {[1, 2, 3].map((n) => (
+              <article className="card silhouette" key={n} aria-label={`${t.inDevStatus} ${n}`}>
+                <div className="card-head">
+                  <span className="dir">./[redacted]</span>
+                  <span className="status">{t.inDevStatus}</span>
+                </div>
+                <div className="silhouette-bars" aria-hidden="true">
+                  <span style={{ width: '62%' }} />
+                  <span style={{ width: '84%' }} />
+                  <span style={{ width: '47%' }} />
+                </div>
+                <p className="desc">
+                  <span className="sigil">$</span> status: building<span className="cursor" aria-hidden="true" />
+                </p>
+              </article>
+            ))}
+          </div>
+        </section>
+
         <section id="contact" className="contact" aria-labelledby="contact-title">
           <h2 id="contact-title" className="section-title">
             <span className="sigil">#</span> {t.contactTitle}
@@ -149,7 +200,15 @@ export default async function Portal({ locale }: { locale: Locale }) {
             <a className="btn" href="mailto:info@huanxiang.io">
               info@huanxiang.io
             </a>
+            <CopyEmail locale={locale} />
+            <a className="btn" href="/huanxiang.vcf" download>
+              {t.downloadCard}
+            </a>
           </div>
+          <figure className="qr">
+            <img src="/contact-qr.png" alt={t.scanQr} width={168} height={168} loading="lazy" />
+            <figcaption>{t.scanQr}</figcaption>
+          </figure>
         </section>
       </main>
 
