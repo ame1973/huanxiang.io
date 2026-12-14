@@ -281,3 +281,45 @@ body.crt::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,0.10) 0
   .topbar nav { flex-wrap: nowrap; justify-content: space-between; }
   .terminal-output { max-height: 220px; }
 }
+
+/* CRT power on/off simulation */
+.boot-overlay { background: #020302; }
+.crt-screen { transform-origin: center center; will-change: transform, filter, opacity; }
+.phase-poweron .crt-screen { animation: crt-power-on 0.62s ease-out both; }
+.phase-boot .crt-screen, .phase-shutdown .crt-screen { animation: crt-flicker 2.4s steps(1) infinite; }
+.phase-collapse .crt-screen { animation: crt-collapse 0.52s ease-in both; }
+.phase-off { background: #000; }
+.phase-off .crt-screen { opacity: 0; }
+.phase-off::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #d8ffd2; box-shadow: 0 0 18px 6px rgba(216,255,210,0.5); animation: crt-dot-fade 0.95s ease-out both; }
+@keyframes crt-power-on {
+  0% { transform: scaleY(0.004) scaleX(0.55); filter: brightness(6); opacity: 0; }
+  18% { opacity: 1; }
+  38% { transform: scaleY(0.012) scaleX(1); filter: brightness(4); }
+  62% { transform: scaleY(1.04) scaleX(1.005); filter: brightness(1.7); }
+  78% { transform: scaleY(0.985); filter: brightness(0.82); }
+  100% { transform: scaleY(1) scaleX(1); filter: brightness(1); opacity: 1; }
+}
+@keyframes crt-collapse {
+  0% { transform: scaleY(1) scaleX(1); filter: brightness(1); opacity: 1; }
+  45% { transform: scaleY(0.012) scaleX(1.01); filter: brightness(3.2); opacity: 1; }
+  72% { transform: scaleY(0.004) scaleX(0.42); filter: brightness(5); opacity: 1; }
+  100% { transform: scaleY(0.002) scaleX(0.02); filter: brightness(6); opacity: 0; }
+}
+@keyframes crt-dot-fade { 0% { opacity: 1; transform: scale(1.6); } 100% { opacity: 0; transform: scale(0.35); } }
+@keyframes crt-flicker {
+  0%, 100% { filter: brightness(1); }
+  7% { filter: brightness(1.045); }
+  8% { filter: brightness(0.97); }
+  41% { filter: brightness(1.03); }
+  42% { filter: brightness(0.985); }
+  73% { filter: brightness(1.05); }
+  74% { filter: brightness(1); }
+}
+.crt-rollbar { position: absolute; left: 0; right: 0; height: 110px; top: -120px; pointer-events: none; background: linear-gradient(180deg, transparent, rgba(190,255,185,0.055), transparent); animation: crt-roll 5.5s linear infinite; }
+@keyframes crt-roll { to { transform: translateY(calc(100vh + 240px)); } }
+.block-cursor { display: inline-block; width: 0.62em; height: 1.05em; margin-left: 2px; vertical-align: text-bottom; background: var(--green); box-shadow: 0 0 8px rgba(141,255,138,0.8); animation: cursor-blink 0.85s steps(1) infinite; }
+@keyframes cursor-blink { 50% { opacity: 0; } }
+.boot-lines { min-height: 9em; }
+@media (prefers-reduced-motion: reduce) {
+  .crt-screen, .crt-rollbar, .block-cursor { animation: none !important; }
+}

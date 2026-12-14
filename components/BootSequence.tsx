@@ -15,9 +15,11 @@ const BOOT_LINES = [
   'memory check ............ OK',
   'loading products ........ nexa-home, eva-archive',
   'starting terminal ....... OK',
+  '$ ',
 ];
 
 const SHUTDOWN_LINES = [
+  '$ reboot',
   'Broadcast message from huanxiang@portal:',
   'The system is going down for reboot NOW!',
   'stopping terminal ....... OK',
@@ -25,11 +27,15 @@ const SHUTDOWN_LINES = [
   'system halted.',
 ];
 
-type Phase = 'idle' | 'shutdown' | 'off' | 'boot';
+type Phase = 'idle' | 'poweron' | 'boot' | 'shutdown' | 'collapse' | 'off';
+
+const CHAR_MS = 17;
+const LINE_PAUSE_MS = 260;
 
 export default function BootSequence() {
   const [phase, setPhase] = useState<Phase>('idle');
-  const [lines, setLines] = useState<string[]>([]);
+  const [doneLines, setDoneLines] = useState<string[]>([]);
+  const [partial, setPartial] = useState('');
   const [matrix, setMatrix] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -39,36 +45,62 @@ export default function BootSequence() {
     timersRef.current = [];
   }, []);
 
+  const later = useCallback((fn: () => void, ms: number) => {
+    timersRef.current.push(setTimeout(fn, ms));
+  }, []);
+
+  /** Type lines character by character, with a block cursor at the typing point. */
+  const typeLines = useCallback(
+    (lines: string[], onDone: () => void) => {
+      setDoneLines([]);
+      setPartial('');
+      let lineIdx = 0;
+      let charIdx = 0;
+      const step = () => {
+        const line = lines[lineIdx];
+        if (charIdx < line.length) {
+          charIdx += 1;
+          setPartial(line.slice(0, charIdx));
+          // Slight human/serial jitter; dots in progress lines tick faster.
+          const ch = line[charIdx - 1];
+          later(step, ch === '.' ? CHAR_MS * 0.55 : CHAR_MS + Math.random() * 14);
+        } else {
+          setDoneLines((prev) => [...prev, line]);
+          setPartial('');
+          lineIdx += 1;
+          charIdx = 0;
+          if (lineIdx < lines.length) later(step, LINE_PAUSE_MS);
+          else later(onDone, 650);
+        }
+      };
+      later(step, 120);
+    },
+    [later],
+  );
+
   const playBoot = useCallback(() => {
     clearTimers();
-    setPhase('boot');
-    setLines([]);
-    BOOT_LINES.forEach((line, i) => {
-      timersRef.current.push(
-        setTimeout(() => setLines((prev) => [...prev, line]), 460 * (i + 1)),
-      );
-    });
-    timersRef.current.push(
-      setTimeout(() => {
+    setPhase('poweron');
+    setDoneLines([]);
+    setPartial('');
+    later(() => {
+      setPhase('boot');
+      typeLines(BOOT_LINES, () => {
         setPhase('idle');
         sessionStorage.setItem('portal-booted', '1');
-      }, 460 * BOOT_LINES.length + 900),
-    );
-  }, [clearTimers]);
+      });
+    }, 620);
+  }, [clearTimers, later, typeLines]);
 
   const playReboot = useCallback(() => {
     clearTimers();
     setPhase('shutdown');
-    setLines([]);
-    SHUTDOWN_LINES.forEach((line, i) => {
-      timersRef.current.push(
-        setTimeout(() => setLines((prev) => [...prev, line]), 420 * (i + 1)),
-      );
+    typeLines(SHUTDOWN_LINES, () => {
+      setPhase('collapse');
+      later(() => setPhase('off'), 520);
+      later(playBoot, 520 + 950);
     });
-    const haltAt = 420 * SHUTDOWN_LINES.length + 600;
-    timersRef.current.push(setTimeout(() => setPhase('off'), haltAt));
-    timersRef.current.push(setTimeout(playBoot, haltAt + 1100));
-  }, [clearTimers, playBoot]);
+  }, [clearTimers, later, playBoot, typeLines]);
 
   const skip = useCallback(() => {
     clearTimers();
@@ -92,7 +124,7 @@ export default function BootSequence() {
     return () => window.removeEventListener('portal-reboot', playReboot);
   }, [playReboot]);
 
-  // Any key skips shutdown/boot.
+  // Any key skips the sequence.
   useEffect(() => {
     if (phase === 'idle') return;
     window.addEventListener('keydown', skip, { once: true });
@@ -143,24 +175,40 @@ export default function BootSequence() {
     };
   }, [matrix]);
 
+  const typing = phase === 'boot' || phase === 'shutdown';
+
   return (
     <>
       {phase !== 'idle' && (
         <div
-          className={`boot-overlay${phase === 'off' ? ' screen-off' : ''}`}
+          className={`boot-overlay phase-${phase}`}
           role="presentation"
           onClick={skip}
         >
-          {phase === 'boot' && (
-            <pre className="ascii" aria-hidden="true">{ASCII}</pre>
-          )}
-          {phase !== 'off' && (
-            <div className="boot-lines">
-              {lines.map((line) => (
-                <div key={line}>{line}</div>
-              ))}
-            </div>
-          )}
+          <div className="crt-screen">
+            {(phase === 'boot' || phase === 'poweron') && (
+              <pre className="ascii" aria-hidden="true">{ASCII}</pre>
+            )}
+            {typing && (
+              <div className="boot-lines" aria-hidden="true">
+                {doneLines.map((line, i) => (
+                  <div key={i}>{line}</div>
+                ))}
+                <div>
+                  {partial}
+                  <span className="block-cursor" />
+                </div>
+              </div>
+            )}
+            {phase === 'collapse' && (
+              <div className="boot-lines" aria-hidden="true">
+                {doneLines.map((line, i) => (
+                  <div key={i}>{line}</div>
+                ))}
+              </div>
+            )}
+          </div>
+          <div className="crt-rollbar" aria-hidden="true" />
         </div>
       )}
       {matrix && (
