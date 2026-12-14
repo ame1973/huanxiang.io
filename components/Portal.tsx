@@ -1,9 +1,40 @@
 import { content, type Locale } from '@/lib/content';
+import { getRepoStatus } from '@/lib/github';
+import Terminal from '@/components/Terminal';
+import LangLink from '@/components/LangLink';
 
-export default function Portal({ locale }: { locale: Locale }) {
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebSite',
+      name: 'huanxiang.io',
+      url: 'https://huanxiang.io',
+      inLanguage: ['en', 'zh-Hant'],
+    },
+    {
+      '@type': 'Person',
+      name: 'HuanXiang',
+      alternateName: 'Jimmy',
+      url: 'https://huanxiang.io',
+      sameAs: ['https://github.com/ame1973'],
+    },
+  ],
+};
+
+function fmtDate(iso: string | null, locale: Locale): string | null {
+  if (!iso) return null;
+  return new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'zh-Hant', {
+    year: 'numeric', month: 'short', day: 'numeric',
+  }).format(new Date(iso));
+}
+
+export default async function Portal({ locale }: { locale: Locale }) {
   const t = content[locale];
+  const statuses = await Promise.all(t.products.map((p) => getRepoStatus(p.repoSlug)));
   return (
     <div className="shell">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <header className="topbar">
         <a className="brand" href={locale === 'en' ? '/' : '/zh-Hant/'}>
           <span className="prompt-mark">&gt;_</span> huanxiang.io
@@ -11,9 +42,7 @@ export default function Portal({ locale }: { locale: Locale }) {
         <nav aria-label="Primary">
           <a href="#products">{t.productsTitle}</a>
           <a href="#contact">{t.contactTitle}</a>
-          <a className="lang" href={t.langHref} hrefLang={locale === 'en' ? 'zh-Hant' : 'en'}>
-            {t.langLabel}
-          </a>
+          <LangLink locale={locale} href={t.langHref} label={t.langLabel} />
         </nav>
       </header>
 
@@ -51,6 +80,7 @@ export default function Portal({ locale }: { locale: Locale }) {
                 <span className="sigil">$</span> {t.productsCmd}
                 <span className="cursor" aria-hidden="true" />
               </p>
+              <Terminal locale={locale} />
             </div>
           </div>
         </section>
@@ -60,7 +90,7 @@ export default function Portal({ locale }: { locale: Locale }) {
             <span className="sigil">#</span> {t.productsTitle}
           </h2>
           <div className="grid">
-            {t.products.map((p) => (
+            {t.products.map((p, i) => (
               <article className="card" key={p.id}>
                 <div className="card-head">
                   <span className="dir">{p.dir}</span>
@@ -68,6 +98,20 @@ export default function Portal({ locale }: { locale: Locale }) {
                 </div>
                 <h3>{p.name}</h3>
                 <p className="summary">{p.summary}</p>
+                <a className="shot" href={p.site} aria-label={p.name}>
+                  <img src={p.image} alt={p.imageAlt} loading="lazy" width={1100} height={619} />
+                </a>
+                {(statuses[i].latestRelease || statuses[i].updatedAt || statuses[i].stars !== null) && (
+                  <p className="repo-status">
+                    {statuses[i].latestRelease && (
+                      <span>{t.latest} {statuses[i].latestRelease}{fmtDate(statuses[i].releaseDate, locale) ? ` · ${fmtDate(statuses[i].releaseDate, locale)}` : ''}</span>
+                    )}
+                    {!statuses[i].latestRelease && statuses[i].updatedAt && (
+                      <span>{t.updated} {fmtDate(statuses[i].updatedAt, locale)}</span>
+                    )}
+                    {statuses[i].stars !== null && <span>★ {statuses[i].stars}</span>}
+                  </p>
+                )}
                 <p className="desc">{p.description}</p>
                 <div className="terminal" aria-hidden="true">
                   {p.terminal.map((line) => (

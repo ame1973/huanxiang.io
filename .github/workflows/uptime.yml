@@ -1,0 +1,23 @@
+name: Uptime check
+
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check sites respond
+        run: |
+          fail=0
+          for url in https://huanxiang.io/ https://huanxiang.io/zh-Hant/ https://nexa.huanxiang.io/ https://eva.huanxiang.io/; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$url")
+            echo "$code $url"
+            if [ "$code" != "200" ]; then fail=1; fi
+          done
+          exit $fail

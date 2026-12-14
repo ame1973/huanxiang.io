@@ -10,8 +10,8 @@ export const baseMetadata: Metadata = {
     url: 'https://huanxiang.io',
     siteName: 'huanxiang.io',
     type: 'website',
-    images: [{ url: 'https://github.com/ame1973.png?size=512' }],
+    images: [{ url: 'https://huanxiang.io/og.png', width: 1200, height: 630, alt: 'HuanXiang / Jimmy' }],
   },
-  twitter: { card: 'summary', title: 'HuanXiang / Jimmy' },
+  twitter: { card: 'summary_large_image', title: 'HuanXiang / Jimmy', images: ['https://huanxiang.io/og.png'] },
   robots: { index: true, follow: true },
 };

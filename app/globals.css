@@ -119,3 +119,14 @@ footer {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 :focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+.shot { display: block; margin-top: 16px; border: 1px solid var(--line-soft); border-radius: var(--radius); overflow: hidden; }
+.shot img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; object-position: top; }
+.shot:hover img { filter: brightness(1.06); }
+.repo-status { display: flex; gap: 14px; flex-wrap: wrap; margin: 12px 0 0; color: var(--amber); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+.interactive-terminal { margin-top: 18px; border: 1px solid var(--line-soft); border-radius: var(--radius); background: #050805; padding: 12px 14px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13.5px; }
+.terminal-output { color: #b9f6b4; white-space: pre-wrap; word-break: break-word; max-height: 220px; overflow-y: auto; }
+.interactive-terminal form { display: flex; gap: 8px; align-items: center; margin-top: 6px; }
+.interactive-terminal input { flex: 1; min-width: 0; background: transparent; border: 0; outline: 0; color: var(--text); font: inherit; caret-color: var(--green); }
+.interactive-terminal input::placeholder { color: #4a6b48; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.not-found { padding-top: 48px; }
