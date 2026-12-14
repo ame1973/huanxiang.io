@@ -8,6 +8,14 @@ import '../globals.css';
 export const metadata: Metadata = {
   ...baseMetadata,
   description: '我鍾意將腦入面嘅小諗法，慢慢做成真係用得着嘅嘢。Nexa Home 與 EVA Archive。',
+  openGraph: {
+    title: 'HuanXiang / Jimmy',
+    description: '我鍾意將腦入面嘅小諗法，慢慢做成真係用得着嘅嘢。Nexa Home 與 EVA Archive。',
+    url: 'https://huanxiang.io/zh-Hant/',
+    siteName: 'huanxiang.io',
+    type: 'website',
+    images: [{ url: '/og.png', width: 1200, height: 630, alt: 'HuanXiang / Jimmy' }],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
