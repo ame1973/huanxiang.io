@@ -59,12 +59,12 @@ export default function Terminal({ locale }: { locale: Locale }) {
       i += 1;
       setValue(cmd.slice(0, i));
       if (i < cmd.length) {
-        timersRef.current.push(setTimeout(tick, 55));
+        timersRef.current.push(setTimeout(tick, 95));
       } else {
-        timersRef.current.push(setTimeout(finish, 350));
+        timersRef.current.push(setTimeout(finish, 600));
       }
     };
-    timersRef.current.push(setTimeout(tick, 450));
+    timersRef.current.push(setTimeout(tick, 700));
     return () => timersRef.current.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

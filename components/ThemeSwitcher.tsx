@@ -7,7 +7,7 @@ type Theme = 'green' | 'amber' | 'cyan';
 
 export default function ThemeSwitcher({ locale }: { locale: Locale }) {
   const [theme, setTheme] = useState<Theme>('green');
-  const [crt, setCrt] = useState(false);
+  const [crt, setCrt] = useState(true);
 
   useEffect(() => {
     const saved = localStorage.getItem('portal-theme') as Theme | null;
@@ -15,10 +15,9 @@ export default function ThemeSwitcher({ locale }: { locale: Locale }) {
       setTheme(saved);
       document.documentElement.dataset.theme = saved;
     }
-    if (localStorage.getItem('portal-crt') === 'on') {
-      setCrt(true);
-      document.body.classList.add('crt');
-    }
+    const crtOn = localStorage.getItem('portal-crt') !== 'off';
+    setCrt(crtOn);
+    document.body.classList.toggle('crt', crtOn);
   }, []);
 
   function pick(next: Theme) {

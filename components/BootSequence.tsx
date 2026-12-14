@@ -33,13 +33,13 @@ export default function BootSequence() {
     setBooting(true);
     const timers: ReturnType<typeof setTimeout>[] = [];
     BOOT_LINES.forEach((line, i) => {
-      timers.push(setTimeout(() => setBootLines((prev) => [...prev, line]), 180 * (i + 1)));
+      timers.push(setTimeout(() => setBootLines((prev) => [...prev, line]), 460 * (i + 1)));
     });
     timers.push(
       setTimeout(() => {
         setBooting(false);
         sessionStorage.setItem('portal-booted', '1');
-      }, 180 * BOOT_LINES.length + 500),
+      }, 460 * BOOT_LINES.length + 900),
     );
     const skip = () => {
       timers.forEach(clearTimeout);

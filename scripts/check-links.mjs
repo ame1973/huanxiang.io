@@ -35,7 +35,11 @@ for (let href of urls) {
     }
   } else if (href.startsWith('http')) {
     try {
-      const res = await fetch(href, { method: 'HEAD', redirect: 'follow' });
+      let res = await fetch(href, { method: 'HEAD', redirect: 'follow' });
+      if (res.status >= 500) {
+        await new Promise((r) => setTimeout(r, 3000));
+        res = await fetch(href, { method: 'HEAD', redirect: 'follow' });
+      }
       if (res.status >= 400) {
         console.error(`BROKEN ${res.status} ${href}`);
         failed++;
