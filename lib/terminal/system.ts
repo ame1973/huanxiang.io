@@ -29,9 +29,9 @@ const date: CommandHandler = (ctx) => {
 
 const uptime: CommandHandler = (ctx) => {
   if (ctx.args.includes('--since')) {
-    const launched = new Date('2026-12-14T00:00:00+08:00');
+    const launched = new Date('2022-02-16T00:00:00+08:00');
     const days = Math.floor((Date.now() - launched.getTime()) / 86400000);
-    ctx.out.push(`2026-12-14 (${days} ${ctx.zh ? '日' : 'days'})`);
+    ctx.out.push(`2022-02-16 (${days} ${ctx.zh ? '日' : 'days'})`);
     return true;
   }
   const s = Math.floor((Date.now() - ctx.bootTime) / 1000);
@@ -46,7 +46,7 @@ const whois: CommandHandler = (ctx) => {
     'Registry Domain ID: 1337_HUANXIANG',
     'Registrar: HuanXiang Domains',
     'Updated Date: 2026-12-14T00:00:00Z',
-    'Creation Date: 2026-12-14T00:00:00Z',
+    'Creation Date: 2022-02-16T00:00:00Z',
     'Registry Expiry Date: 2036-12-14T00:00:00Z',
     'Domain Status: clientTransferProhibited',
     'Registrant Organization: HuanXiang / Jimmy',
