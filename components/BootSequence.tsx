@@ -12,26 +12,43 @@ const ASCII = [
 ].join('\n');
 
 const BOOT_LINES = [
-  'huanxiang.io BIOS v1.0',
-  'memory check ............ OK',
-  'loading products ........ nexa-home, eva-archive',
-  'starting terminal ....... OK',
+  'huanxiang.io BIOS v1.0 — phosphor systems inc.',
+  'CPU: virtual x86_64 @ 3.40GHz ......... OK',
+  'memory check: 16384 MB ............... OK',
+  '[    0.000000] Linux version 6.8.0-huanxiang (gcc 13.2)',
+  '[    0.041337] Command line: root=/dev/portal ro quiet',
+  '[    0.128904] pci 0000:00:02.0: VGA compatible controller',
+  '[    0.256112] EXT4-fs (sda1): mounted filesystem /',
+  '[    0.384771] net eth0: link up, 1000 Mbps, full duplex',
+  'starting udev ........................ OK',
+  'mounting /products ................... OK',
+  'loading nexa-home .................... OK',
+  'loading eva-archive .................. OK',
+  'loading homebox, gallery-go .......... OK',
+  'starting terminal .................... OK',
+  'huanxiang.io login: huanxiang',
+  'last login: just now on tty1',
   '$ ',
 ];
 
 const SHUTDOWN_LINES = [
   '$ reboot',
-  'Broadcast message from huanxiang@portal:',
+  'Broadcast message from huanxiang@portal (tty1):',
   'The system is going down for reboot NOW!',
-  'stopping terminal ....... OK',
-  'unmounting /products .... OK',
+  'stopping terminal .................... OK',
+  'stopping eva-archive ................. OK',
+  'stopping nexa-home ................... OK',
+  'syncing filesystems .................. OK',
+  'unmounting /products ................. OK',
+  'unmounting / ......................... OK',
+  'sending SIGTERM to remaining processes',
   'system halted.',
 ];
 
 type Phase = 'idle' | 'poweron' | 'boot' | 'shutdown' | 'collapse' | 'off';
 
-const CHAR_MS = 17;
-const LINE_PAUSE_MS = 260;
+const CHAR_MS = 9;
+const LINE_PAUSE_MS = 150;
 
 export default function BootSequence() {
   const [phase, setPhase] = useState<Phase>('idle');

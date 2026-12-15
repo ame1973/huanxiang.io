@@ -421,3 +421,7 @@ a { color: var(--green); }
 .egg-run pre { font-size: clamp(10px, 1.8vw, 17px); animation-duration: 5s; }
 .egg-run pre { animation-duration: 7s; }
 @keyframes egg-cross { from { transform: translateX(70vw); } to { transform: translateX(-105%); } }
+.boot-overlay { justify-content: flex-start; align-items: flex-start; padding: 5vh 6vw; text-align: left; }
+.boot-overlay .ascii { margin-left: 0; margin-right: 0; }
+.boot-lines { text-align: left; }
+@media (max-width: 640px) { .boot-overlay { padding: 4vh 5vw; } }
