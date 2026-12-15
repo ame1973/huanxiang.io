@@ -47,7 +47,7 @@ export default async function Portal({ locale }: { locale: Locale }) {
         </a>
         <nav aria-label="Primary">
           <a href="#products">{t.productsTitle}</a>
-          <a href="https://blog.huanxiang.io">Blog</a>
+          <a href="https://blog.huanxiang.io">{t.blogTitle}</a>
           <a href="#contact">{t.contactTitle}</a>
           <ThemeSwitcher locale={locale} />
           <RebootButton />
