@@ -90,18 +90,18 @@ export default function BootSequence() {
           const ch = line[charIdx - 1];
           const roll = Math.random();
           let delay: number;
-          if (ch === '.') delay = 2 + Math.random() * 6;
-          else if (' :/[]()'.includes(ch)) delay = 2 + Math.random() * 8;
-          else if (roll < 0.06) delay = 15 + Math.random() * 35; // stall
-          else if (roll < 0.55) delay = 1 + Math.random() * 5; // burst
-          else delay = CHAR_MS + Math.random() * 4;
+          if (ch === '.') delay = 1 + Math.random() * 3;
+          else if (' :/[]()'.includes(ch)) delay = 1 + Math.random() * 4;
+          else if (roll < 0.06) delay = 8 + Math.random() * 18; // stall
+          else if (roll < 0.55) delay = 0 + Math.random() * 2; // burst
+          else delay = CHAR_MS + Math.random() * 2;
           later(step, delay);
         } else {
           setDoneLines((prev) => [...prev, line]);
           setPartial('');
           lineIdx += 1;
           charIdx = 0;
-          if (lineIdx < lines.length) later(step, Math.random() < 0.18 ? 40 + Math.random() * 80 : 20 + Math.random() * LINE_PAUSE_MS);
+          if (lineIdx < lines.length) later(step, Math.random() < 0.18 ? 20 + Math.random() * 40 : 8 + Math.random() * LINE_PAUSE_MS);
           else later(onDone, 3000);
         }
       };
@@ -230,13 +230,6 @@ export default function BootSequence() {
                   {partial}
                   <span className="block-cursor" />
                 </div>
-              </div>
-            )}
-            {phase === 'collapse' && (
-              <div className="boot-lines" aria-hidden="true">
-                {doneLines.map((line, i) => (
-                  <div key={i}>{line}</div>
-                ))}
               </div>
             )}
           </div>

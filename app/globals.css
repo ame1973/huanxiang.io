@@ -553,3 +553,18 @@ html.boot-lock::-webkit-scrollbar, html.boot-lock body::-webkit-scrollbar { disp
 @media (prefers-reduced-motion: reduce) {
   .phase-reveal, .phase-reveal .crt-screen { animation: none !important; }
 }
+
+/* Shutdown collapse: fullscreen line only, no shrinking text */
+.phase-collapse::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
+  background: linear-gradient(90deg, transparent, #d8ffd2 18%, #ffffff 50%, #d8ffd2 82%, transparent);
+  box-shadow: 0 0 22px 4px rgba(180,255,175,0.75);
+  transform-origin: center; animation: crt-collapse-line 0.52s ease-in both; pointer-events: none;
+}
+@keyframes crt-collapse-line {
+  0% { opacity: 0; transform: scaleX(1) scaleY(60); }
+  35% { opacity: 1; transform: scaleX(1) scaleY(1); }
+  72% { opacity: 1; transform: scaleX(0.42) scaleY(1); }
+  100% { opacity: 0; transform: scaleX(0.02) scaleY(1); }
+}
+.phase-collapse .crt-screen { animation: none; opacity: 0; }
