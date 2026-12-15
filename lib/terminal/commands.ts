@@ -48,6 +48,11 @@ export const registry: Record<string, CommandHandler> = {
     ctx.launchGame('snake');
     return true;
   },
+  '2048': (ctx) => {
+    ctx.out.push(ctx.zh ? '2048 啟動。方向鍵／WASD 合併數字，Esc 退出。' : '2048. arrow keys / WASD to merge, Esc to quit.');
+    ctx.launchGame('2048');
+    return true;
+  },
   tetris: (ctx) => {
     ctx.out.push(ctx.zh ? '俄羅斯方塊啟動。←→ 移動，↑ 旋轉，↓ 加速，Esc 退出。' : 'tetris. ←→ move, ↑ rotate, ↓ drop, Esc to quit.');
     ctx.launchGame('tetris');

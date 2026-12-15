@@ -30,7 +30,7 @@ export interface CommandContext {
   noSuch: (path: string) => void;
   appendLines: (lines: string[]) => void;
   setEgg: (egg: 'sl' | 'nyancat' | null) => void;
-  launchGame: (game: 'snake' | 'tetris') => void;
+  launchGame: (game: 'snake' | 'tetris' | '2048') => void;
   startYes: (word: string) => void;
   showAtField: () => void;
 }

@@ -17,7 +17,7 @@ export default function SnakeGame({ onClose }: { onClose: () => void }) {
     canvas.height = rows * cell;
     let snake = [{ x: 12, y: 9 }, { x: 11, y: 9 }, { x: 10, y: 9 }];
     let dir = { x: 1, y: 0 };
-    let nextDir = dir;
+    const queue: { x: number; y: number }[] = [];
     let food = { x: 16, y: 9 };
     let score = 0;
     let alive = true;
@@ -39,12 +39,13 @@ export default function SnakeGame({ onClose }: { onClose: () => void }) {
       });
       ctx.fillStyle = '#8dff8a';
       ctx.font = '14px monospace';
-      ctx.fillText(`score ${score}${alive ? '' : '  GAME OVER — Esc'}`, 8, 16);
+      ctx.fillText(`score ${score}${alive ? '' : '  GAME OVER — R restart, Esc quit'}`, 8, 16);
     };
 
     const tick = () => {
       if (!alive) return;
-      dir = nextDir;
+      const queued = queue.shift();
+      if (queued && (queued.x !== -dir.x || queued.y !== -dir.y)) dir = queued;
       const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
       if (
         head.x < 0 || head.y < 0 || head.x >= cols || head.y >= rows ||
@@ -69,17 +70,28 @@ export default function SnakeGame({ onClose }: { onClose: () => void }) {
       };
       if (e.key === 'Escape' || e.key === 'q') { onClose(); return; }
       const d = map[e.key];
-      if (d && (d.x !== -dir.x || d.y !== -dir.y)) {
+      if (d) {
         e.preventDefault();
-        nextDir = d;
+        e.stopPropagation();
+        const last = queue[queue.length - 1] ?? dir;
+        if ((d.x !== -last.x || d.y !== -last.y) && (d.x !== last.x || d.y !== last.y) && queue.length < 3) queue.push(d);
+      }
+      if ((e.key === 'r' || e.key === 'R') && !alive) {
+        snake = [{ x: 12, y: 9 }, { x: 11, y: 9 }, { x: 10, y: 9 }];
+        dir = { x: 1, y: 0 };
+        queue.length = 0;
+        score = 0;
+        alive = true;
+        placeFood();
+        draw();
       }
     };
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
     draw();
     const timer = setInterval(tick, 130);
     return () => {
       clearInterval(timer);
-      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keydown', onKey, true);
     };
   }, [onClose]);
 

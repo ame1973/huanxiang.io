@@ -235,7 +235,7 @@ export function bannerText(text: string): string[] {
 
 export const EGG_COMMANDS = [
   'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'brew', 'eva', '42', 'banner', 'figlet', 'yes',
-  'telnet', 'snake', 'tetris',
+  'telnet', 'snake', 'tetris', '2048',
 ];
 
 export const COMMANDS = [
@@ -243,7 +243,7 @@ export const COMMANDS = [
   'wc', 'file', 'stat', 'du', 'df', 'echo', 'whoami', 'hostname', 'uname', 'date',
   'uptime', 'id', 'env', 'printenv', 'history', 'clear', 'open', 'xdg-open', 'which',
   'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit', 'logout', 'eva', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'brew', 'theme', '42', 'weather', 'banner', 'figlet', 'yes', 'telnet',
-  'cal', 'snake', 'tetris', 'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'chown', 'ln', 'vim', 'vi', 'nano', 'emacs', 'top', 'htop', 'ping', 'curl', 'wget', 'ssh',
+  'cal', 'snake', 'tetris', '2048', 'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'chown', 'ln', 'vim', 'vi', 'nano', 'emacs', 'top', 'htop', 'ping', 'curl', 'wget', 'ssh',
 ];
 
 /** Shell builtins: no file in /bin or /usr/bin, as in a real Linux. */

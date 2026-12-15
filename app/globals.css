@@ -430,3 +430,10 @@ a { color: var(--green); }
 .game-overlay { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; background: rgba(2,3,2,0.88); }
 .game-overlay canvas { border: 2px solid var(--line); max-width: 94vw; max-height: 88vh; }
 .game-close { position: absolute; top: 18px; right: 18px; background: transparent; border: 1px solid var(--line); color: var(--green); font: inherit; padding: 6px 12px; cursor: pointer; }
+.g2048 { background: #050805; border: 2px solid var(--line); padding: 16px; width: min(92vw, 380px); }
+.g2048-head { display: flex; justify-content: space-between; align-items: center; color: var(--green); margin-bottom: 12px; }
+.g2048-head button, .g2048-status button { background: transparent; border: 1px solid var(--line); color: var(--green); font: inherit; padding: 4px 10px; cursor: pointer; }
+.g2048-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.g2048-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; }
+.g2048-status { color: var(--green); text-align: center; }
+.g2048-hint { color: var(--muted); text-align: center; font-size: 12px; }

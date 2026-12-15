@@ -27,6 +27,7 @@ export default function TetrisGame({ onClose }: { onClose: () => void }) {
     canvas.width = cols * cell + 110;
     canvas.height = rows * cell;
     const board: number[][] = Array.from({ length: rows }, () => Array(cols).fill(0));
+    let nextPiece = spawn();
     let piece = spawn();
     let score = 0;
     let lines = 0;
@@ -63,7 +64,16 @@ export default function TetrisGame({ onClose }: { onClose: () => void }) {
       ctx!.fillText(String(score), cols * cell + 14, 52);
       ctx!.fillText(`lines`, cols * cell + 14, 84);
       ctx!.fillText(String(lines), cols * cell + 14, 106);
-      if (!alive) ctx!.fillText('GAME OVER', cols * cell + 14, 150);
+      ctx!.fillText('next', cols * cell + 14, 138);
+      nextPiece.shape.forEach((row, y) => row.forEach((v, x) => {
+        if (v) {
+          ctx!.fillStyle = COLOURS[nextPiece.colour - 1];
+          ctx!.fillRect(cols * cell + 14 + x * 14, 148 + y * 14, 12, 12);
+        }
+      }));
+      ctx!.fillStyle = '#8dff8a';
+      ctx!.fillText(`level ${Math.floor(lines / 10) + 1}`, cols * cell + 14, 210);
+      if (!alive) ctx!.fillText('GAME OVER — R', cols * cell + 14, 240);
     }
     function lock() {
       piece.shape.forEach((row, y) => row.forEach((v, x) => {
@@ -80,7 +90,8 @@ export default function TetrisGame({ onClose }: { onClose: () => void }) {
       }
       lines += cleared;
       score += [0, 100, 300, 500, 800][cleared];
-      piece = spawn();
+      piece = nextPiece;
+      nextPiece = spawn();
       if (collides()) alive = false;
     }
     function step() {
@@ -91,13 +102,22 @@ export default function TetrisGame({ onClose }: { onClose: () => void }) {
     }
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape' || e.key === 'q') { onClose(); return; }
+      if ((e.key === 'r' || e.key === 'R') && !alive) {
+        board.forEach((row) => row.fill(0));
+        score = 0; lines = 0; alive = true;
+        piece = spawn(); nextPiece = spawn();
+        draw();
+        return;
+      }
       if (!alive) return;
       if (e.key === 'ArrowLeft' && !collides(piece, -1, 0)) piece.x -= 1;
       else if (e.key === 'ArrowRight' && !collides(piece, 1, 0)) piece.x += 1;
       else if (e.key === 'ArrowDown') { if (!collides(piece, 0, 1)) { piece.y += 1; score += 1; } }
       else if (e.key === 'ArrowUp') {
         const rotated = piece.shape[0].map((_, i) => piece.shape.map((r) => r[i]).reverse());
-        if (!collides(piece, 0, 0, rotated)) piece.shape = rotated;
+        for (const kick of [0, -1, 1, -2, 2]) {
+          if (!collides(piece, kick, 0, rotated)) { piece.x += kick; piece.shape = rotated; break; }
+        }
       } else if (e.key === ' ') {
         while (!collides(piece, 0, 1)) { piece.y += 1; score += 2; }
         lock();
@@ -105,12 +125,17 @@ export default function TetrisGame({ onClose }: { onClose: () => void }) {
       e.preventDefault();
       draw();
     };
-    window.addEventListener('keydown', onKey);
+    window.addEventListener('keydown', onKey, true);
     draw();
-    const timer = setInterval(step, 550);
+    let timer: ReturnType<typeof setTimeout>;
+    const loop = () => {
+      step();
+      timer = setTimeout(loop, Math.max(90, 550 - Math.floor(lines / 10) * 45));
+    };
+    timer = setTimeout(loop, 550);
     return () => {
-      clearInterval(timer);
-      window.removeEventListener('keydown', onKey);
+      clearTimeout(timer);
+      window.removeEventListener('keydown', onKey, true);
     };
   }, [onClose]);
 

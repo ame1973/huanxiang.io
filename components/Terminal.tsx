@@ -2,6 +2,7 @@
 
 import SnakeGame from '@/components/games/SnakeGame';
 import TetrisGame from '@/components/games/TetrisGame';
+import Game2048 from '@/components/games/Game2048';
 import { registry } from '@/lib/terminal/commands';
 import { useEffect, useRef, useState } from 'react';
 import { content, type Locale } from '@/lib/content';
@@ -19,7 +20,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const [atField, setAtField] = useState(false);
   const [egg, setEgg] = useState<'sl' | 'nyancat' | null>(null);
   const yesRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const [game, setGame] = useState<'snake' | 'tetris' | null>(null);
+  const [game, setGame] = useState<'snake' | 'tetris' | '2048' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
@@ -289,6 +290,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
       </form>
       {game === 'snake' && <SnakeGame onClose={() => setGame(null)} />}
       {game === 'tetris' && <TetrisGame onClose={() => setGame(null)} />}
+      {game === '2048' && <Game2048 onClose={() => setGame(null)} />}
       {egg && (
         <div className={`egg-run egg-${egg}`} aria-hidden="true">
           <pre>{egg === 'sl' ? TRAIN : NYANCAT}</pre>
