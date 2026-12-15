@@ -66,6 +66,12 @@ function buildFs(locale: Locale): Node {
                 type: 'file',
                 body: `# HuanXiang / Jimmy\n\n${t.tagline}\n\n${t.intro}`,
               },
+              '.secret': {
+                type: 'file',
+                body: locale === 'en'
+                  ? 'you found it.\n\nthere is no spoon.\n— also try: sl, cmatrix, nyancat, hack, eva'
+                  : '俾你搵到。\n\nthere is no spoon.\n— 另外試下：sl、cmatrix、nyancat、hack、eva',
+              },
               'contact.txt': {
                 type: 'file',
                 body: 'github: https://github.com/ame1973\nemail:  info@huanxiang.io\nweb:    https://huanxiang.io',
@@ -161,11 +167,39 @@ const NYANCAT = String.raw`
  (_|   |_)    nyan~
 `;
 
+const GLYPHS: Record<string, string[]> = {
+  A: [' ### ', '#   #', '#####', '#   #', '#   #'], B: ['#### ', '#   #', '#### ', '#   #', '#### '],
+  C: [' ####', '#    ', '#    ', '#    ', ' ####'], D: ['#### ', '#   #', '#   #', '#   #', '#### '],
+  E: ['#####', '#    ', '#### ', '#    ', '#####'], F: ['#####', '#    ', '#### ', '#    ', '#    '],
+  G: [' ####', '#    ', '#  ##', '#   #', ' ####'], H: ['#   #', '#   #', '#####', '#   #', '#   #'],
+  I: ['#####', '  #  ', '  #  ', '  #  ', '#####'], J: ['#####', '    #', '    #', '#   #', ' ### '],
+  K: ['#   #', '#  # ', '###  ', '#  # ', '#   #'], L: ['#    ', '#    ', '#    ', '#    ', '#####'],
+  M: ['#   #', '## ##', '# # #', '#   #', '#   #'], N: ['#   #', '##  #', '# # #', '#  ##', '#   #'],
+  O: [' ### ', '#   #', '#   #', '#   #', ' ### '], P: ['#### ', '#   #', '#### ', '#    ', '#    '],
+  Q: [' ### ', '#   #', '# # #', '#  # ', ' ## #'], R: ['#### ', '#   #', '#### ', '#  # ', '#   #'],
+  S: [' ####', '#    ', ' ### ', '    #', '#### '], T: ['#####', '  #  ', '  #  ', '  #  ', '  #  '],
+  U: ['#   #', '#   #', '#   #', '#   #', ' ### '], V: ['#   #', '#   #', '#   #', ' # # ', '  #  '],
+  W: ['#   #', '#   #', '# # #', '## ##', '#   #'], X: ['#   #', ' # # ', '  #  ', ' # # ', '#   #'],
+  Y: ['#   #', ' # # ', '  #  ', '  #  ', '  #  '], Z: ['#####', '   # ', '  #  ', ' #   ', '#####'],
+  '0': [' ### ', '#  ##', '# # #', '##  #', ' ### '], '1': ['  #  ', ' ##  ', '  #  ', '  #  ', '#####'],
+  '2': [' ### ', '#   #', '   # ', '  #  ', '#####'], '3': ['#####', '   # ', ' ### ', '    #', '#### '],
+  '4': ['   # ', '  ## ', ' # # ', '#####', '   # '], '5': ['#####', '#    ', '#### ', '    #', '#### '],
+  '6': [' ### ', '#    ', '#### ', '#   #', ' ### '], '7': ['#####', '    #', '   # ', '  #  ', '  #  '],
+  '8': [' ### ', '#   #', ' ### ', '#   #', ' ### '], '9': [' ### ', '#   #', ' ####', '    #', ' ### '],
+  ' ': ['     ', '     ', '     ', '     ', '     '], '!': ['  #  ', '  #  ', '  #  ', '     ', '  #  '],
+};
+
+function bannerText(text: string): string[] {
+  return [0, 1, 2, 3, 4].map((row) =>
+    text.split('').map((ch) => (GLYPHS[ch] ?? GLYPHS[' '])[row]).join(' '),
+  );
+}
+
 const COMMANDS = [
   'help', 'man', 'ls', 'cd', 'pwd', 'cat', 'head', 'tail', 'tree', 'find', 'grep',
   'wc', 'file', 'stat', 'du', 'df', 'echo', 'whoami', 'hostname', 'uname', 'date',
   'uptime', 'id', 'env', 'printenv', 'history', 'clear', 'open', 'xdg-open', 'which',
-  'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit', 'eva', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'theme',
+  'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit', 'eva', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'theme', '42', 'weather', 'banner', 'yes', 'telnet',
   'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'vim', 'nano', 'top', 'ping', 'curl', 'ssh',
 ];
 
@@ -219,6 +253,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const [histIdx, setHistIdx] = useState(-1);
   const [atField, setAtField] = useState(false);
   const [egg, setEgg] = useState<'sl' | 'nyancat' | null>(null);
+  const yesRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
@@ -342,7 +377,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
         const node = argPath ? nodeAt(argPath) : lookup(fs, currentCwd);
         if (!node) { noSuch(argPath); break; }
         if (node.type !== 'dir') { out.push(argPath); break; }
-        const names = Object.keys(node.children).sort();
+        const names = Object.keys(node.children).filter((n) => flags.includes('a') || !n.startsWith('.')).sort();
         if (flags.includes('l')) {
           out.push(`total ${names.length}`);
           for (const name of names) {
@@ -603,6 +638,43 @@ export default function Terminal({ locale }: { locale: Locale }) {
         } else out.push('usage: theme green | amber | cyan');
         break;
       }
+      case '42':
+        out.push('42', zh ? '生命、宇宙同一切嘅終極答案。' : 'the answer to life, the universe, and everything.');
+        break;
+      case 'weather': {
+        out.push(zh ? '查詢香港天氣中…' : 'fetching Hong Kong weather…');
+        fetch('https://api.open-meteo.com/v1/forecast?latitude=22.32&longitude=114.17&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FHong_Kong')
+          .then((r) => r.json())
+          .then((d) => {
+            const c = d.current;
+            setLines((prev) => [...prev,
+              'Hong Kong — ' + c.time.replace('T', ' '),
+              `temp ${c.temperature_2m}°C · humidity ${c.relative_humidity_2m}% · wind ${c.wind_speed_10m} km/h`,
+            ].slice(-80));
+          })
+          .catch(() => setLines((prev) => [...prev, zh ? '天氣查詢失敗。' : 'weather lookup failed.'].slice(-80)));
+        break;
+      }
+      case 'banner':
+      case 'figlet': {
+        const text = (args.join(' ') || 'HUANXIANG').toUpperCase().slice(0, 12);
+        out.push(...bannerText(text));
+        break;
+      }
+      case 'yes': {
+        const word = args.join(' ') || 'y';
+        if (yesRef.current) clearInterval(yesRef.current);
+        yesRef.current = setInterval(() => {
+          setLines((prev) => [...prev, word].slice(-80));
+        }, 120);
+        break;
+      }
+      case 'telnet': {
+        const host = args[0] ?? 'eva.huanxiang.io';
+        const steps = [`Trying ${host}…`, `Connected to ${host}.`, "Escape character is '^]'.", zh ? '對方冇回應。AT Field 擋住咗。' : 'no response. blocked by AT Field.', 'Connection closed by foreign host.'];
+        steps.forEach((line, i) => setTimeout(() => setLines((prev) => [...prev, line].slice(-80)), 500 * (i + 1)));
+        break;
+      }
       case 'eva': {
         out.push(
           'AT FIELD — 展開',
@@ -666,7 +738,10 @@ export default function Terminal({ locale }: { locale: Locale }) {
         out.push(zh ? '（模擬）200 OK' : '(simulated) 200 OK');
         break;
       case 'ssh':
-        out.push(zh ? '你已經喺入面喇。' : 'you are already inside.');
+        if ((args[0] ?? '').includes('eva')) {
+          const steps = ['ssh: connect to host eva.huanxiang.io port 22…', 'Permission denied (publickey).', zh ? 'MAGI 系統拒絕存取。' : 'MAGI system denies access.'];
+          steps.forEach((line, i) => setTimeout(() => setLines((prev) => [...prev, line].slice(-80)), 500 * (i + 1)));
+        } else out.push(zh ? '你已經喺入面喇。' : 'you are already inside.');
         break;
       default:
         ctx.ok = false; out.push(`bash: ${cmd}: command not found — try "help"`);
@@ -796,6 +871,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
               e.preventDefault();
               setLines([]);
             } else if (e.key === 'c' && e.ctrlKey) {
+              if (yesRef.current) { clearInterval(yesRef.current); yesRef.current = null; }
               setLines((prev) => [...prev, `${prompt()} ${value}^C`].slice(-80));
               setValue('');
             }
