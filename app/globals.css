@@ -407,3 +407,6 @@ a { color: var(--green); }
   100% { transform: scale(1.12); opacity: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .at-ring { animation: none; } }
+.at-ring { transform-box: fill-box; transform-origin: center; }
+.at-field { animation: at-bg 2.6s ease-out both; }
+@keyframes at-bg { 0% { background: rgba(20,4,0,0); } 20% { background: rgba(20,4,0,0.42); } 80% { background: rgba(20,4,0,0.42); } 100% { background: rgba(20,4,0,0); } }
