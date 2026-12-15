@@ -1,6 +1,8 @@
 import type { CommandHandler } from './types';
 import { BUILTINS, COMMANDS, HOME, bannerText, displayPath, lookup, resolve, type Node } from '@/lib/terminal-fs';
 import { content } from '@/lib/content';
+import { gameHelp, type GameName } from './game-help';
+import { manPage } from './man';
 
 const help: CommandHandler = (ctx) => {
   ctx.out.push(
@@ -21,7 +23,8 @@ const help: CommandHandler = (ctx) => {
 };
 
 const man: CommandHandler = (ctx) => {
-  ctx.out.push(ctx.args[0] ? `${ctx.args[0]}: ${ctx.zh ? '試下直接打，呢度唔會整爛嘢。' : 'just try it — nothing here can break.'}` : 'What manual page do you want?');
+  if (!ctx.args[0]) { ctx.out.push('What manual page do you want?'); return true; }
+  ctx.out.push(...manPage(ctx.args[0], ctx.zh));
   return true;
 };
 

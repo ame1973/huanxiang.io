@@ -4,6 +4,7 @@ import SnakeGame from '@/components/games/SnakeGame';
 import TetrisGame from '@/components/games/TetrisGame';
 import Game2048 from '@/components/games/Game2048';
 import { registry } from '@/lib/terminal/commands';
+import { manPage, versionOf } from '@/lib/terminal/man';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { content, type Locale } from '@/lib/content';
 import {
@@ -113,6 +114,14 @@ export default function Terminal({ locale }: { locale: Locale }) {
       return currentCwd;
     }
 
+    if (registry[cmd] && (args.includes('--version') || args.includes('-v'))) {
+      out.push(versionOf(cmd));
+      return currentCwd;
+    }
+    if (registry[cmd] && (args.includes('--help') || args.includes('-h')) && !['snake', 'tetris', '2048'].includes(cmd)) {
+      out.push(...manPage(cmd, zh));
+      return currentCwd;
+    }
     const handler = registry[cmd];
     if (!handler) {
       ctx.ok = false;
@@ -151,6 +160,12 @@ export default function Terminal({ locale }: { locale: Locale }) {
           setLines((prev) => [...prev, word].slice(-80));
         }, 120);
       },
+      trackAsync: (promise: Promise<unknown>) => {
+        setBusy(true);
+        void promise.finally(() => {
+          if (!pendingRef.current.length && !yesRef.current) setBusy(false);
+        });
+      },
       showAtField: () => {
         if (atTimerRef.current) clearTimeout(atTimerRef.current);
         setAtField(true);
@@ -166,10 +181,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
   function run(raw: string) {
     const trimmed = raw.trim();
     if (!trimmed) return;
-    if (busy) {
-      setLines((prev) => [...prev, `${prompt()} ${trimmed}`, zh ? 'bash: 有指令執行中，Ctrl+C 中斷後再試' : 'bash: a command is running — Ctrl+C to interrupt'].slice(-80));
-      return;
-    }
+    if (busy) return;
     setHistory((prev) => [...prev, trimmed]);
     setHistIdx(-1);
     const out: string[] = [`${prompt()} ${trimmed}`];
@@ -264,12 +276,15 @@ export default function Terminal({ locale }: { locale: Locale }) {
           {zh ? '終端機指令' : 'Terminal command'}
         </label>
         <span className="sigil" aria-hidden="true">
-          {prompt()}
+          {busy ? <span className="term-spinner" aria-label={zh ? '執行中' : 'running'} /> : prompt()}
         </span>
         <input
           id="terminal-input"
           ref={inputRef}
-          value={value}
+          value={busy ? '' : value}
+          readOnly={busy}
+          placeholder={busy ? (zh ? '執行中… Ctrl+C 中斷' : 'running… Ctrl+C to interrupt') : 'help'}
+          aria-busy={busy}
           onChange={(e) => {
             timersRef.current.forEach(clearTimeout);
             setValue(e.target.value);
@@ -305,7 +320,6 @@ export default function Terminal({ locale }: { locale: Locale }) {
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
-          placeholder="help"
         />
       </form>
       {game === 'snake' && <SnakeGame onClose={closeGame} options={gameOptions} zh={zh} />}

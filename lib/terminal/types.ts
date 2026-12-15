@@ -33,6 +33,8 @@ export interface CommandContext {
   launchGame: (game: 'snake' | 'tetris' | '2048', options?: Record<string, string>) => void;
   /** Schedule async output; terminal stays busy until it fires or Ctrl+C. */
   schedule: (fn: () => void, ms: number) => void;
+  /** Track a promise (e.g. fetch); terminal stays busy until it settles. */
+  trackAsync: (p: Promise<unknown>) => void;
   startYes: (word: string) => void;
   showAtField: () => void;
 }

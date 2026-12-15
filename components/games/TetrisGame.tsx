@@ -73,7 +73,8 @@ export default function TetrisGame({ onClose, options, zh }: { onClose: () => vo
       }));
       ctx!.fillStyle = '#8dff8a';
       ctx!.fillText(`level ${Math.floor(lines / 10) + 1}`, cols * cell + 14, 210);
-      if (!alive) ctx!.fillText('GAME OVER — R', cols * cell + 14, 240);
+      if (!alive) ctx!.fillText('GAME OVER', cols * cell + 14, 240);
+      ctx!.fillText('R restart', cols * cell + 14, 262);
     }
     function lock() {
       piece.shape.forEach((row, y) => row.forEach((v, x) => {
