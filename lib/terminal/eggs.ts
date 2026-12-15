@@ -47,13 +47,14 @@ const hack: CommandHandler = (ctx) => {
     [6600, hex() + '  |..NERV.HQ...|'],
     [7000, '[########--] 82% privilege escalation: sudo -l … (ALL) NOPASSWD?'],
     [7500, '[#########-] 94% injecting payload into /usr/games…'],
-    [8000, '[!] WARNING: anomalous hexagonal energy signature detected'],
-    [8500, '[!] pattern blue — no, pattern orange. AT FIELD EXPANDING'],
-    [9000, 'ACCESS DENIED. AT Field detected. nice try.'],
+    [8000, '[!] WARNING: anomalous signal detected by MAGI'],
+    [8500, '[!] pattern orange — CODE 777'],
+    [9000, 'ACCESS DENIED. nice try.'],
     [9400, ctx.zh ? '連線被 MAGI 系統強制切斷。' : 'connection terminated by MAGI system.'],
   ];
   ctx.out.push(ctx.zh ? '初始化入侵序列…（Ctrl+C 中斷）' : 'initialising intrusion sequence… (Ctrl+C to abort)');
   steps.forEach(([delay, line]) => ctx.schedule(() => ctx.appendLines([line]), delay));
+  if (!ctx.piped) ctx.schedule(() => ctx.showHackWarning(), 8200);
   return true;
 };
 

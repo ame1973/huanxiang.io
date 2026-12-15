@@ -37,6 +37,7 @@ export interface CommandContext {
   trackAsync: (p: Promise<unknown>) => void;
   startYes: (word: string) => void;
   showAtField: () => void;
+  showHackWarning: () => void;
 }
 
 export type CommandHandler = (ctx: CommandContext) => boolean | string;

@@ -16,7 +16,7 @@ function mockCtx(over: Partial<CommandContext> = {}): CommandContext {
     nodeAt: (p) => lookup(fs, resolve(ctx.cwd, p)),
     noSuch: (p) => { ctx.ok = false; ctx.out.push(`no such: ${p}`); },
     appendLines: vi.fn(), setEgg: vi.fn(), launchGame: vi.fn(),
-    startYes: vi.fn(), showAtField: vi.fn(),
+    startYes: vi.fn(), showAtField: vi.fn(), showHackWarning: vi.fn(),
     schedule: (fn) => fn(), trackAsync: vi.fn(),
     ...over,
   };

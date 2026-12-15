@@ -3,6 +3,7 @@
 import SnakeGame from '@/components/games/SnakeGame';
 import TetrisGame from '@/components/games/TetrisGame';
 import Game2048 from '@/components/games/Game2048';
+import HackOverlay from '@/components/HackOverlay';
 import { registry } from '@/lib/terminal/commands';
 import { manPage, versionOf } from '@/lib/terminal/man';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -27,6 +28,8 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const pendingRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const lastScheduleRef = useRef(0);
   const [busy, setBusy] = useState(false);
+  const [hackWarning, setHackWarning] = useState(false);
+  const closeHackWarning = useCallback(() => setHackWarning(false), []);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
@@ -172,6 +175,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
           if (!pendingRef.current.length && !yesRef.current) setBusy(false);
         });
       },
+      showHackWarning: () => setHackWarning(true),
       showAtField: () => {
         if (atTimerRef.current) clearTimeout(atTimerRef.current);
         setAtField(true);
@@ -331,6 +335,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
       {game === 'snake' && <SnakeGame onClose={closeGame} options={gameOptions} zh={zh} />}
       {game === 'tetris' && <TetrisGame onClose={closeGame} options={gameOptions} zh={zh} />}
       {game === '2048' && <Game2048 onClose={closeGame} options={gameOptions} zh={zh} />}
+      {hackWarning && <HackOverlay zh={zh} onDone={closeHackWarning} />}
       {egg && (
         <div className={`egg-run egg-${egg}`} aria-hidden="true" onAnimationEnd={() => setEgg(null)}>
           <pre>{egg === 'sl' ? TRAIN : NYANCAT}</pre>
