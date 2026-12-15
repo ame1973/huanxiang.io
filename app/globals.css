@@ -501,3 +501,6 @@ body.crt { text-shadow: 0.6px 0 rgba(255,70,70,0.28), -0.6px 0 rgba(70,180,255,0
 .boot-overlay .ascii { font-size: clamp(6px, 1.55vw, 15px); }
 .boot-overlay .ascii { font-size: clamp(5px, 1.35vw, 14px); }
 .term-banner { line-height: 1.02; white-space: pre; letter-spacing: 0; }
+html.boot-lock, html.boot-lock body { overflow: hidden !important; scrollbar-width: none; }
+html.boot-lock::-webkit-scrollbar, html.boot-lock body::-webkit-scrollbar { display: none; }
+.boot-overlay { overscroll-behavior: none; touch-action: none; }

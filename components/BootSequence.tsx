@@ -134,6 +134,13 @@ export default function BootSequence() {
     });
   }, [clearTimers, later, playBoot, typeLines]);
 
+  // Lock page scroll (and hide the scrollbar) while boot/shutdown runs.
+  useEffect(() => {
+    if (phase === 'idle') return;
+    document.documentElement.classList.add('boot-lock');
+    return () => document.documentElement.classList.remove('boot-lock');
+  }, [phase]);
+
   // Boot once per session on first load; reduced motion skips it.
   useEffect(() => {
     if (sessionStorage.getItem('portal-booted')) return;
