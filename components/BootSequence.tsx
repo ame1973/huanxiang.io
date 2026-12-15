@@ -3,12 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 const ASCII = [
-  ' _   _                     __  __ _',
+  String.raw` _   _                     __  __ _`,
   String.raw`| | | |_   _  __ _ _ __    \ \/ /(_) __ _ _ __   __ _`,
-  "| |_| | | | |/ _` | '_ \\    \\  / | |/ _` | '_ \\ / _` |",
+  String.raw`| |_| | | | |/ _` + '`' + String.raw` | '_ \    \  / | |/ _` + '`' + String.raw` | '_ \ / _` + '`' + String.raw` |`,
   String.raw`|  _  | |_| | (_| | | | |   /  \ | | (_| | | | | (_| |`,
-  String.raw`|_| |_|\__,_|\__,_|_| |_|  /_/\_\_|_|\__,_|_| |_|\__, |`,
-  '                                                |___/',
+  String.raw`|_| |_|\__,_|\__,_|_| |_|  /_/\_\|_|\__,_|_| |_|\__, |`,
+  String.raw`                                                |___/`,
 ].join('\n');
 
 const BOOT_LINES = [
