@@ -54,8 +54,8 @@ const SHUTDOWN_LINES = [
 
 type Phase = 'idle' | 'poweron' | 'boot' | 'shutdown' | 'collapse' | 'off';
 
-const CHAR_MS = 2;
-const LINE_PAUSE_MS = 35;
+const CHAR_MS = 1;
+const LINE_PAUSE_MS = 15;
 
 export default function BootSequence() {
   const [phase, setPhase] = useState<Phase>('idle');
@@ -91,17 +91,17 @@ export default function BootSequence() {
           const roll = Math.random();
           let delay: number;
           if (ch === '.') delay = 2 + Math.random() * 6;
-          else if (' :/[]()'.includes(ch)) delay = 5 + Math.random() * 20;
-          else if (roll < 0.06) delay = 30 + Math.random() * 70; // stall
+          else if (' :/[]()'.includes(ch)) delay = 2 + Math.random() * 8;
+          else if (roll < 0.06) delay = 15 + Math.random() * 35; // stall
           else if (roll < 0.55) delay = 1 + Math.random() * 5; // burst
-          else delay = CHAR_MS + Math.random() * 10;
+          else delay = CHAR_MS + Math.random() * 4;
           later(step, delay);
         } else {
           setDoneLines((prev) => [...prev, line]);
           setPartial('');
           lineIdx += 1;
           charIdx = 0;
-          if (lineIdx < lines.length) later(step, Math.random() < 0.18 ? 90 + Math.random() * 160 : 20 + Math.random() * LINE_PAUSE_MS);
+          if (lineIdx < lines.length) later(step, Math.random() < 0.18 ? 40 + Math.random() * 80 : 20 + Math.random() * LINE_PAUSE_MS);
           else later(onDone, 3000);
         }
       };
