@@ -176,7 +176,6 @@ export default async function Portal({ locale }: { locale: Locale }) {
               >
                 <div className="card-head">
                   <span className="dir">{project.dir}</span>
-                  <span className="status">{t.inDevStatus}</span>
                 </div>
                 <h3>{project.name}</h3>
                 <p className="desc">{project.blurb}</p>
