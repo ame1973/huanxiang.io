@@ -3,57 +3,167 @@
 import { useEffect, useRef, useState } from 'react';
 import { content, type Locale } from '@/lib/content';
 
-const HELP: Record<Locale, string[]> = {
-  en: [
-    'available commands:',
-    '  whoami          who is this',
-    '  products        list products',
-    '  open nexa       open Nexa Home',
-    '  open eva        open EVA Archive',
-    '  contact         how to reach me',
-    '  lang zh | en    switch language',
-    '  reboot          shutdown, then boot again',
-    '  clear           clear output',
-  ],
-  'zh-Hant': [
-    '可用指令：',
-    '  whoami          這是誰',
-    '  products        列出產品',
-    '  open nexa       開啟 Nexa Home',
-    '  open eva        開啟 EVA Archive',
-    '  contact         聯絡方法',
-    '  lang zh | en    切換語言',
-    '  reboot          關機再重新開機',
-    '  clear           清除輸出',
-  ],
-};
+type Node =
+  | { type: 'dir'; children: Record<string, Node> }
+  | { type: 'file'; body: string }
+  | { type: 'exec'; url: string; label: string };
+
+const HOME = '/home/huanxiang';
+
+function buildFs(locale: Locale): Node {
+  const t = content[locale];
+  const productDir = (p: (typeof t.products)[number]): Node => ({
+    type: 'dir',
+    children: {
+      'README.md': {
+        type: 'file',
+        body: [
+          `# ${p.name}`,
+          '',
+          p.summary,
+          '',
+          p.description,
+          '',
+          ...p.features.map((f) => `- ${f}`),
+          '',
+          `site:   ${p.site}`,
+          `source: ${p.repo}`,
+          '',
+          locale === 'en'
+            ? 'run ./visit to open the site, ./github for the source.'
+            : '執行 ./visit 開啟網站，./github 睇原始碼。',
+        ].join('\n'),
+      },
+      visit: { type: 'exec', url: p.site, label: p.site.replace('https://', '') },
+      github: { type: 'exec', url: p.repo, label: 'github.com' },
+    },
+  });
+
+  const inDev: Record<string, Node> = {};
+  for (const p of t.inDevProjects) {
+    inDev[p.dir.replace('./', '')] = {
+      type: 'dir',
+      children: {
+        'README.md': {
+          type: 'file',
+          body: `# ${p.name}\n\n${p.blurb}\n\nstatus: ${t.inDevStatus}\nsource: ${p.repo}\n\n${locale === 'en' ? 'run ./github to peek at the code.' : '執行 ./github 睇住原始碼先。'}`,
+        },
+        github: { type: 'exec', url: p.repo, label: 'github.com' },
+      },
+    };
+  }
+
+  return {
+    type: 'dir',
+    children: {
+      home: {
+        type: 'dir',
+        children: {
+          huanxiang: {
+            type: 'dir',
+            children: {
+              'about.md': {
+                type: 'file',
+                body: `# HuanXiang / Jimmy\n\n${t.tagline}\n\n${t.intro}`,
+              },
+              'contact.txt': {
+                type: 'file',
+                body: 'github: https://github.com/ame1973\nemail:  info@huanxiang.io\nweb:    https://huanxiang.io',
+              },
+              products: {
+                type: 'dir',
+                children: {
+                  'nexa-home': productDir(t.products[0]),
+                  'eva-archive': productDir(t.products[1]),
+                  ...inDev,
+                },
+              },
+            },
+          },
+        },
+      },
+      etc: {
+        type: 'dir',
+        children: {
+          hostname: { type: 'file', body: 'huanxiang.io' },
+          motd: {
+            type: 'file',
+            body:
+              locale === 'en'
+                ? 'welcome. try: cd products/nexa-home && cat README.md'
+                : '歡迎。試下：cd products/nexa-home && cat README.md',
+          },
+        },
+      },
+    },
+  };
+}
+
+function resolve(cwd: string, path: string): string {
+  let parts: string[];
+  if (!path || path === '~') return HOME;
+  if (path.startsWith('~/')) parts = [...HOME.split('/'), ...path.slice(2).split('/')];
+  else if (path.startsWith('/')) parts = path.split('/');
+  else parts = [...cwd.split('/'), ...path.split('/')];
+  const out: string[] = [];
+  for (const part of parts) {
+    if (!part || part === '.') continue;
+    if (part === '..') out.pop();
+    else out.push(part);
+  }
+  return '/' + out.join('/');
+}
+
+function lookup(fs: Node, path: string): Node | null {
+  let node: Node = fs;
+  for (const part of path.split('/').filter(Boolean)) {
+    if (node.type !== 'dir' || !(part in node.children)) return null;
+    node = node.children[part];
+  }
+  return node;
+}
+
+function displayPath(cwd: string): string {
+  return cwd === HOME ? '~' : cwd.startsWith(HOME + '/') ? '~' + cwd.slice(HOME.length) : cwd;
+}
+
+const COMMANDS = [
+  'help', 'man', 'ls', 'cd', 'pwd', 'cat', 'head', 'tail', 'tree', 'find', 'grep',
+  'wc', 'file', 'stat', 'du', 'df', 'echo', 'whoami', 'hostname', 'uname', 'date',
+  'uptime', 'id', 'env', 'history', 'clear', 'open', 'which', 'type', 'ps', 'free',
+  'lang', 'reboot', 'contact', 'products', 'exit',
+];
 
 export default function Terminal({ locale }: { locale: Locale }) {
   const [lines, setLines] = useState<string[]>([]);
   const [value, setValue] = useState('');
+  const [cwd, setCwd] = useState(HOME);
+  const [history, setHistory] = useState<string[]>([]);
+  const [histIdx, setHistIdx] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
+  const startedRef = useRef(false);
+  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const bootTimeRef = useRef(Date.now());
+  const fsRef = useRef<Node>(buildFs(locale));
+  const zh = locale !== 'en';
 
   useEffect(() => {
     const el = outputRef.current;
     if (el) el.scrollTop = el.scrollHeight;
   }, [lines]);
-  const startedRef = useRef(false);
-  const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
 
-  // On load, auto-type `whoami` and run it, like a real terminal session.
   useEffect(() => {
     if (startedRef.current) return;
     startedRef.current = true;
     const cmd = 'whoami';
-    const hint = locale === 'en' ? 'type "help" for more commands' : '輸入 "help" 睇更多指令';
     const finish = () => {
       setValue('');
       setLines([
         `$ ${cmd}`,
         'HuanXiang / Jimmy',
         content[locale].tagline,
-        hint,
+        zh ? '輸入 "help" 睇指令，或 "cd products" 入去行下' : 'type "help", or "cd products" and look around',
       ]);
     };
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -64,54 +174,322 @@ export default function Terminal({ locale }: { locale: Locale }) {
     const tick = () => {
       i += 1;
       setValue(cmd.slice(0, i));
-      if (i < cmd.length) {
-        timersRef.current.push(setTimeout(tick, 95));
-      } else {
-        timersRef.current.push(setTimeout(finish, 600));
-      }
+      if (i < cmd.length) timersRef.current.push(setTimeout(tick, 95));
+      else timersRef.current.push(setTimeout(finish, 600));
     };
     timersRef.current.push(setTimeout(tick, 700));
     return () => timersRef.current.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  function run(raw: string) {
-    const cmd = raw.trim().toLowerCase();
-    const out: string[] = [`$ ${raw.trim()}`];
-    if (!cmd) return;
-    if (cmd === 'clear') {
-      setLines([]);
-      return;
+  function prompt(): string {
+    return `huanxiang@portal:${displayPath(cwd)}$`;
+  }
+
+  function runSingle(rawCmd: string, currentCwd: string, out: string[]): string {
+    const fs = fsRef.current;
+    const trimmed = rawCmd.trim();
+    if (!trimmed) return currentCwd;
+    const tokens = trimmed.split(/\s+/);
+    const cmd = tokens[0];
+    const args = tokens.slice(1);
+    const argPath = args.filter((a) => !a.startsWith('-'))[0] ?? '';
+    const flags = args.filter((a) => a.startsWith('-')).join('');
+
+    const noSuch = (p: string) => out.push(`${cmd}: ${p}: No such file or directory`);
+    const nodeAt = (p: string) => lookup(fs, resolve(currentCwd, p));
+
+    // ./executable → jump
+    if (cmd.startsWith('./') || cmd.startsWith('/')) {
+      const node = nodeAt(cmd);
+      if (!node) out.push(`bash: ${cmd}: No such file or directory`);
+      else if (node.type === 'exec') {
+        out.push(`opening ${node.label} …`);
+        window.open(node.url, '_blank', 'noopener');
+      } else if (node.type === 'dir') out.push(`bash: ${cmd}: Is a directory`);
+      else out.push(`bash: ${cmd}: Permission denied`);
+      return currentCwd;
     }
-    if (cmd === 'help') out.push(...HELP[locale]);
-    else if (cmd === 'whoami') out.push('HuanXiang / Jimmy');
-    else if (cmd === 'products' || cmd === 'ls' || cmd === 'ls ~/products')
-      out.push('nexa-home    eva-archive');
-    else if (cmd === 'open nexa' || cmd === 'nexa') {
-      out.push('opening nexa.huanxiang.io …');
-      window.open('https://nexa.huanxiang.io', '_blank', 'noopener');
-    } else if (cmd === 'open eva' || cmd === 'eva') {
-      out.push('opening eva.huanxiang.io …');
-      window.open('https://eva.huanxiang.io', '_blank', 'noopener');
-    } else if (cmd === 'contact') out.push('github.com/ame1973 · info@huanxiang.io');
-    else if (cmd === 'lang zh' || cmd === 'lang zh-hant') {
-      localStorage.setItem('portal-lang', 'zh-Hant');
-      window.location.href = '/zh-Hant/';
-      return;
-    } else if (cmd === 'lang en') {
-      localStorage.setItem('portal-lang', 'en');
-      window.location.href = '/';
-      return;
-    } else if (cmd === 'sudo make me a sandwich') out.push('permission denied: nice try.');
-    else out.push(`command not found: ${cmd} — try "help"`);
-    setLines((prev) => [...prev, ...out].slice(-30));
+
+    switch (cmd) {
+      case 'help':
+        out.push(
+          zh ? '可用指令（唯讀模擬）：' : 'available commands (read-only simulation):',
+          '  ls [-la] [path]     cd <path>        pwd',
+          '  cat <file>          head/tail <file> tree [path]',
+          '  find [path]         grep <text> <file>',
+          '  wc/file/stat/du <path>               df',
+          '  whoami  hostname  uname -a  date  uptime  id  env  ps  free',
+          '  echo <text>         history          clear',
+          '  open <name>         ./visit  ./github   (in a product dir)',
+          '  lang zh|en          reboot           contact',
+          zh ? '提示：Tab 補全，↑↓ 翻歷史，Ctrl+L 清屏' : 'tips: Tab completes, ↑↓ history, Ctrl+L clears',
+        );
+        break;
+      case 'man':
+        out.push(args[0] ? `${args[0]}: ${zh ? '試下直接打，呢度唔會整爛嘢。' : 'just try it — nothing here can break.'}` : 'What manual page do you want?');
+        break;
+      case 'pwd':
+        out.push(currentCwd);
+        break;
+      case 'cd': {
+        const target = resolve(currentCwd, argPath || '~');
+        const node = lookup(fs, target);
+        if (!node) out.push(`bash: cd: ${argPath}: No such file or directory`);
+        else if (node.type !== 'dir') out.push(`bash: cd: ${argPath}: Not a directory`);
+        else return target;
+        break;
+      }
+      case 'ls': {
+        const node = argPath ? nodeAt(argPath) : lookup(fs, currentCwd);
+        if (!node) { noSuch(argPath); break; }
+        if (node.type !== 'dir') { out.push(argPath); break; }
+        const names = Object.keys(node.children).sort();
+        if (flags.includes('l')) {
+          out.push(`total ${names.length}`);
+          for (const name of names) {
+            const child = node.children[name];
+            const perm = child.type === 'dir' ? 'drwxr-xr-x' : child.type === 'exec' ? '-rwxr-xr-x' : '-rw-r--r--';
+            const size = child.type === 'file' ? child.body.length : 4096;
+            out.push(`${perm} 1 huanxiang huanxiang ${String(size).padStart(6)} Dec 15 00:00 ${name}${child.type === 'dir' ? '/' : child.type === 'exec' ? '*' : ''}`);
+          }
+        } else {
+          out.push(names.map((n) => {
+            const child = node.children[n];
+            return child.type === 'dir' ? `${n}/` : child.type === 'exec' ? `${n}*` : n;
+          }).join('    ') || '(empty)');
+        }
+        break;
+      }
+      case 'cat': {
+        if (!args.length) { out.push(zh ? '用法：cat <檔案>' : 'usage: cat <file>'); break; }
+        for (const a of args) {
+          const node = nodeAt(a);
+          if (!node) noSuch(a);
+          else if (node.type === 'dir') out.push(`cat: ${a}: Is a directory`);
+          else if (node.type === 'exec') out.push(`cat: ${a}: ${zh ? '呢個係可執行檔，直接打 ./' + a.split('/').pop() : 'executable — run ./' + a.split('/').pop()}`);
+          else out.push(...node.body.split('\n'));
+        }
+        break;
+      }
+      case 'head':
+      case 'tail': {
+        const node = argPath ? nodeAt(argPath) : null;
+        if (!node || node.type !== 'file') { noSuch(argPath); break; }
+        const all = node.body.split('\n');
+        out.push(...(cmd === 'head' ? all.slice(0, 10) : all.slice(-10)));
+        break;
+      }
+      case 'tree': {
+        const base = argPath ? resolve(currentCwd, argPath) : currentCwd;
+        const node = lookup(fs, base);
+        if (!node || node.type !== 'dir') { noSuch(argPath); break; }
+        out.push(displayPath(base));
+        const walk = (n: Node, prefix: string) => {
+          if (n.type !== 'dir') return;
+          const names = Object.keys(n.children).sort();
+          names.forEach((name, i) => {
+            const last = i === names.length - 1;
+            const child = n.children[name];
+            out.push(`${prefix}${last ? '└── ' : '├── '}${name}${child.type === 'dir' ? '/' : child.type === 'exec' ? '*' : ''}`);
+            walk(child, prefix + (last ? '    ' : '│   '));
+          });
+        };
+        walk(node, '');
+        break;
+      }
+      case 'find': {
+        const base = argPath ? resolve(currentCwd, argPath) : currentCwd;
+        const node = lookup(fs, base);
+        if (!node) { noSuch(argPath); break; }
+        const walk = (n: Node, p: string) => {
+          out.push(p);
+          if (n.type === 'dir') for (const name of Object.keys(n.children).sort()) walk(n.children[name], `${p}/${name}`);
+        };
+        walk(node, displayPath(base));
+        break;
+      }
+      case 'grep': {
+        const [pattern, file] = args;
+        const node = file ? nodeAt(file) : null;
+        if (!pattern || !node || node.type !== 'file') { out.push(zh ? '用法：grep <文字> <檔案>' : 'usage: grep <text> <file>'); break; }
+        const hits = node.body.split('\n').filter((l) => l.toLowerCase().includes(pattern.toLowerCase()));
+        out.push(...(hits.length ? hits : [zh ? '（冇結果）' : '(no matches)']));
+        break;
+      }
+      case 'wc': {
+        const node = argPath ? nodeAt(argPath) : null;
+        if (!node || node.type !== 'file') { noSuch(argPath); break; }
+        out.push(` ${node.body.split('\n').length} ${node.body.split(/\s+/).length} ${node.body.length} ${argPath}`);
+        break;
+      }
+      case 'file': {
+        const node = argPath ? nodeAt(argPath) : null;
+        if (!node) { noSuch(argPath); break; }
+        out.push(`${argPath}: ${node.type === 'dir' ? 'directory' : node.type === 'exec' ? 'executable, opens ' + node.label : 'ASCII text'}`);
+        break;
+      }
+      case 'stat': {
+        const node = argPath ? nodeAt(argPath) : lookup(fs, currentCwd);
+        if (!node) { noSuch(argPath); break; }
+        out.push(`  File: ${argPath || displayPath(currentCwd)}`, `  Size: ${node.type === 'file' ? node.body.length : 4096}  ${node.type === 'dir' ? 'directory' : node.type}`, 'Access: (0755/drwxr-xr-x)  Uid: (1000/huanxiang)');
+        break;
+      }
+      case 'du': {
+        const node = argPath ? nodeAt(argPath) : lookup(fs, currentCwd);
+        if (!node) { noSuch(argPath); break; }
+        const size = (n: Node): number => n.type === 'file' ? n.body.length : n.type === 'dir' ? Object.values(n.children).reduce((s, c) => s + size(c), 0) : 128;
+        out.push(`${Math.max(4, Math.ceil(size(node) / 1024))}K\t${argPath || displayPath(currentCwd)}`);
+        break;
+      }
+      case 'df':
+        out.push('Filesystem      Size  Used Avail Use% Mounted on', '/dev/portal      20G  3.1G   16G  17% /');
+        break;
+      case 'echo':
+        out.push(args.join(' ').replace('$HOME', HOME).replace('$USER', 'huanxiang').replace('$PWD', currentCwd));
+        break;
+      case 'whoami':
+        out.push('HuanXiang / Jimmy', content[locale].tagline);
+        break;
+      case 'hostname':
+        out.push('huanxiang.io');
+        break;
+      case 'uname':
+        out.push(flags.includes('a') ? 'Linux portal 6.8.0-huanxiang x86_64 GNU/Linux' : 'Linux');
+        break;
+      case 'date':
+        out.push(new Date().toString());
+        break;
+      case 'uptime': {
+        const s = Math.floor((Date.now() - bootTimeRef.current) / 1000);
+        out.push(` up ${Math.floor(s / 60)} min, ${s % 60} sec, 1 user, load average: 0.08, 0.03, 0.01`);
+        break;
+      }
+      case 'id':
+        out.push('uid=1000(huanxiang) gid=1000(huanxiang) groups=1000(huanxiang),27(sudo)');
+        break;
+      case 'env':
+      case 'printenv':
+        out.push(`USER=huanxiang`, `HOME=${HOME}`, `PWD=${currentCwd}`, 'SHELL=/bin/bash', 'LANG=' + (zh ? 'zh_HK.UTF-8' : 'en_US.UTF-8'), 'TERM=xterm-256color');
+        break;
+      case 'ps':
+        out.push('  PID TTY          TIME CMD', ' 1000 pts/0    00:00:01 bash', ' 1001 pts/0    00:00:00 nexa-home', ' 1002 pts/0    00:00:00 eva-archive');
+        break;
+      case 'free':
+        out.push('               total        used        free', 'Mem:           16384        2048       14336');
+        break;
+      case 'history':
+        history.forEach((h, i) => out.push(`  ${i + 1}  ${h}`));
+        break;
+      case 'which':
+      case 'type':
+        out.push(args[0] && COMMANDS.includes(args[0]) ? `/usr/bin/${args[0]}` : `${args[0] ?? ''} not found`);
+        break;
+      case 'open':
+      case 'xdg-open': {
+        const name = (args[0] ?? '').toLowerCase();
+        const p = content[locale].products.find((x) => x.id.startsWith(name) || x.name.toLowerCase().includes(name));
+        const dev = content[locale].inDevProjects.find((x) => x.dir.includes(name));
+        if (p) { out.push(`opening ${p.site.replace('https://', '')} …`); window.open(p.site, '_blank', 'noopener'); }
+        else if (dev) { out.push('opening github.com …'); window.open(dev.repo, '_blank', 'noopener'); }
+        else out.push(zh ? '用法：open nexa | open eva' : 'usage: open nexa | open eva');
+        break;
+      }
+      case 'products':
+        out.push('nexa-home/    eva-archive/    homebox/    gallery-go/    stock-portfolio-manager/');
+        break;
+      case 'contact':
+        out.push('github.com/ame1973 · info@huanxiang.io');
+        break;
+      case 'lang':
+        if (args[0]?.startsWith('zh')) { localStorage.setItem('portal-lang', 'zh-Hant'); window.location.href = '/zh-Hant/'; }
+        else if (args[0] === 'en') { localStorage.setItem('portal-lang', 'en'); window.location.href = '/'; }
+        else out.push('usage: lang zh | lang en');
+        break;
+      case 'reboot':
+        out.push('rebooting …');
+        window.dispatchEvent(new Event('portal-reboot'));
+        break;
+      case 'clear':
+        out.length = 0;
+        setLines([]);
+        break;
+      case 'exit':
+      case 'logout':
+        out.push(zh ? '冇得走，呢度就係主頁。' : 'there is no escape — this is the homepage.');
+        break;
+      case 'sudo':
+        out.push(args.join(' ') === 'make me a sandwich' ? 'permission denied: nice try.' : 'huanxiang is not in the sudoers file. This incident will be reported.');
+        break;
+      case 'rm': case 'mkdir': case 'touch': case 'cp': case 'mv': case 'chmod': case 'chown': case 'ln':
+        out.push(`${cmd}: ${zh ? '唯讀檔案系統' : 'read-only file system'}`);
+        break;
+      case 'vim': case 'nano': case 'emacs': case 'vi':
+        out.push(zh ? `${cmd}: 唯讀模式，用 cat 睇啦。` : `${cmd}: read-only here — use cat.`);
+        break;
+      case 'top': case 'htop':
+        out.push(zh ? '一切正常，load 0.08。' : 'all quiet, load 0.08.');
+        break;
+      case 'ping':
+        out.push(`PING ${args[0] ?? 'huanxiang.io'}: 64 bytes, time=0.42 ms`);
+        break;
+      case 'curl': case 'wget':
+        out.push(zh ? '（模擬）200 OK' : '(simulated) 200 OK');
+        break;
+      case 'ssh':
+        out.push(zh ? '你已經喺入面喇。' : 'you are already inside.');
+        break;
+      default:
+        out.push(`bash: ${cmd}: command not found — try "help"`);
+    }
+    return currentCwd;
+  }
+
+  function run(raw: string) {
+    const trimmed = raw.trim();
+    if (!trimmed) return;
+    setHistory((prev) => [...prev, trimmed]);
+    setHistIdx(-1);
+    const out: string[] = [`${prompt()} ${trimmed}`];
+    let current = cwd;
+    for (const part of trimmed.split('&&')) {
+      current = runSingle(part, current, out);
+    }
+    setCwd(current);
+    setLines((prev) => [...prev, ...out].slice(-80));
+  }
+
+  function complete() {
+    const parts = value.split(/\s+/);
+    const last = parts[parts.length - 1];
+    if (!last) return;
+    let candidates: string[] = [];
+    if (parts.length === 1 && !last.includes('/')) {
+      candidates = COMMANDS.filter((c) => c.startsWith(last));
+    } else {
+      const slash = last.lastIndexOf('/');
+      const dirPart = slash >= 0 ? last.slice(0, slash + 1) : '';
+      const base = slash >= 0 ? last.slice(slash + 1) : last;
+      const node = lookup(fsRef.current, resolve(cwd, dirPart || '.'));
+      if (node?.type === 'dir') {
+        candidates = Object.keys(node.children)
+          .filter((n) => n.startsWith(base))
+          .map((n) => dirPart + n + (node.children[n].type === 'dir' ? '/' : ''));
+      }
+    }
+    if (candidates.length === 1) {
+      parts[parts.length - 1] = candidates[0];
+      setValue(parts.join(' '));
+    } else if (candidates.length > 1) {
+      setLines((prev) => [...prev, `${prompt()} ${value}`, candidates.join('    ')].slice(-80));
+    }
   }
 
   return (
     <div className="interactive-terminal" onClick={() => inputRef.current?.focus()}>
       <div className="terminal-output" role="log" aria-live="polite" ref={outputRef}>
         {lines.map((line, i) => (
-          <div key={i}>{line}</div>
+          <div key={i}>{line || ' '}</div>
         ))}
       </div>
       <form
@@ -122,10 +500,10 @@ export default function Terminal({ locale }: { locale: Locale }) {
         }}
       >
         <label className="sr-only" htmlFor="terminal-input">
-          {locale === 'en' ? 'Terminal command' : '終端機指令'}
+          {zh ? '終端機指令' : 'Terminal command'}
         </label>
         <span className="sigil" aria-hidden="true">
-          $
+          {prompt()}
         </span>
         <input
           id="terminal-input"
@@ -134,6 +512,30 @@ export default function Terminal({ locale }: { locale: Locale }) {
           onChange={(e) => {
             timersRef.current.forEach(clearTimeout);
             setValue(e.target.value);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Tab') { e.preventDefault(); complete(); }
+            else if (e.key === 'ArrowUp') {
+              e.preventDefault();
+              if (history.length) {
+                const idx = histIdx === -1 ? history.length - 1 : Math.max(0, histIdx - 1);
+                setHistIdx(idx);
+                setValue(history[idx]);
+              }
+            } else if (e.key === 'ArrowDown') {
+              e.preventDefault();
+              if (histIdx !== -1) {
+                const idx = histIdx + 1;
+                if (idx >= history.length) { setHistIdx(-1); setValue(''); }
+                else { setHistIdx(idx); setValue(history[idx]); }
+              }
+            } else if (e.key === 'l' && e.ctrlKey) {
+              e.preventDefault();
+              setLines([]);
+            } else if (e.key === 'c' && e.ctrlKey) {
+              setLines((prev) => [...prev, `${prompt()} ${value}^C`].slice(-80));
+              setValue('');
+            }
           }}
           autoComplete="off"
           autoCapitalize="off"

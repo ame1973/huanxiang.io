@@ -381,3 +381,6 @@ a { color: var(--green); }
 .lang-switch { text-transform: none; gap: 7px; padding: 0 12px; border-radius: 2px; letter-spacing: 0.04em; }
 .lang-switch span { line-height: 1; }
 .topbar .lang-switch, .topbar .lang-switch span { text-transform: none !important; font-family: inherit; }
+.interactive-terminal .sigil { white-space: nowrap; font-size: var(--fs-xs); }
+.terminal-output div { white-space: pre-wrap; overflow-wrap: anywhere; }
+@media (max-width: 640px) { .interactive-terminal form { flex-wrap: wrap; } .interactive-terminal input { min-width: 120px; } }
