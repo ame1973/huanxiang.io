@@ -25,6 +25,9 @@ const BOOT_LINES = [
   'loading nexa-home .................... OK',
   'loading eva-archive .................. OK',
   'loading homebox, gallery-go .......... OK',
+  'loading stock-portfolio-manager ...... OK',
+  'mounting /usr/games .................. OK',
+  'phosphor theme: green, CRT on ........ OK',
   'starting terminal .................... OK',
   'huanxiang.io login: huanxiang',
   'last login: just now on tty1',
@@ -38,6 +41,8 @@ const SHUTDOWN_LINES = [
   'stopping terminal .................... OK',
   'stopping eva-archive ................. OK',
   'stopping nexa-home ................... OK',
+  'stopping homebox, gallery-go ......... OK',
+  'unmounting /usr/games ................ OK',
   'syncing filesystems .................. OK',
   'unmounting /products ................. OK',
   'unmounting / ......................... OK',
@@ -47,8 +52,8 @@ const SHUTDOWN_LINES = [
 
 type Phase = 'idle' | 'poweron' | 'boot' | 'shutdown' | 'collapse' | 'off';
 
-const CHAR_MS = 9;
-const LINE_PAUSE_MS = 150;
+const CHAR_MS = 4;
+const LINE_PAUSE_MS = 70;
 
 export default function BootSequence() {
   const [phase, setPhase] = useState<Phase>('idle');
@@ -84,18 +89,18 @@ export default function BootSequence() {
           const roll = Math.random();
           let delay: number;
           if (ch === '.') delay = 2 + Math.random() * 6;
-          else if (' :/[]()'.includes(ch)) delay = 25 + Math.random() * 90;
-          else if (roll < 0.06) delay = 140 + Math.random() * 320; // stall
+          else if (' :/[]()'.includes(ch)) delay = 10 + Math.random() * 40;
+          else if (roll < 0.06) delay = 60 + Math.random() * 140; // stall
           else if (roll < 0.55) delay = 1 + Math.random() * 5; // burst
-          else delay = CHAR_MS + Math.random() * 22;
+          else delay = CHAR_MS + Math.random() * 10;
           later(step, delay);
         } else {
           setDoneLines((prev) => [...prev, line]);
           setPartial('');
           lineIdx += 1;
           charIdx = 0;
-          if (lineIdx < lines.length) later(step, Math.random() < 0.18 ? 420 + Math.random() * 700 : 40 + Math.random() * LINE_PAUSE_MS);
-          else later(onDone, 650);
+          if (lineIdx < lines.length) later(step, Math.random() < 0.18 ? 180 + Math.random() * 320 : 20 + Math.random() * LINE_PAUSE_MS);
+          else later(onDone, 3000);
         }
       };
       later(step, 120);
