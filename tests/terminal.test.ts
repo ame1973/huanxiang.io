@@ -146,10 +146,10 @@ describe('man and versions', () => {
 });
 
 describe('banner', () => {
-  it('renders block rows plus shadow', () => {
-    const rows = bannerText('EVA');
-    expect(rows).toHaveLength(6);
-    expect(rows[0]).toContain('█');
-    expect(rows[5]).toContain('░');
+  it('renders figlet Big style', () => {
+    const rows = bannerText('HuanXiang');
+    expect(rows).toHaveLength(8);
+    expect(rows[2]).toContain('| |__| |');
+    expect(rows[7]).toContain('|___/');
   });
 });

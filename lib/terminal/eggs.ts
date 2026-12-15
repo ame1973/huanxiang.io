@@ -102,7 +102,7 @@ const weather: CommandHandler = (ctx) => {
 };
 
 const banner: CommandHandler = (ctx) => {
-  const text = (ctx.args.join(' ') || 'HUANXIANG').toUpperCase();
+  const text = ctx.args.join(' ') || 'HuanXiang';
   ctx.out.push(...bannerText(text));
   return true;
 };

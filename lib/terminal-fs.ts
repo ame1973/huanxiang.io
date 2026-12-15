@@ -1,4 +1,8 @@
 import { content, type Locale } from '@/lib/content';
+import figlet from 'figlet';
+import bigFont from 'figlet/importable-fonts/Big';
+
+figlet.parseFont('Big', bigFont);
 
 /** Virtual filesystem + static data for the terminal. Pure data/logic, no React. */
 
@@ -211,26 +215,7 @@ export const GLYPHS: Record<string, string[]> = {
 };
 
 export function bannerText(text: string): string[] {
-  // Wrap long text into blocks of 8 glyphs instead of truncating it.
-  const out: string[] = [];
-  for (let start = 0; start < text.length; start += 8) {
-    const chunk = text.slice(start, start + 8);
-    const rows = [0, 1, 2, 3, 4].map((row) =>
-      chunk
-        .split('')
-        .map((ch) =>
-          (GLYPHS[ch] ?? GLYPHS[' '])[row]
-            .split('')
-            .map((c) => (c === '#' ? '██' : '  '))
-            .join(''),
-        )
-        .join(' '),
-    );
-    const shadow = rows[4].replace(/█/g, '░').replace(/ {2}/g, '░░');
-    if (out.length) out.push('');
-    out.push(...rows, ' ' + shadow);
-  }
-  return out;
+  return figlet.textSync(text, { font: 'Big' }).split('\n');
 }
 
 export const EGG_COMMANDS = [
