@@ -15,7 +15,8 @@ app/
   manifest.ts      PWA manifest
 components/
   Portal.tsx       Page composition (hero, products, activity, contact)
-  Terminal.tsx     Interactive terminal UI + command dispatch (React only)
+  Terminal.tsx     Terminal UI + shell plumbing only (pipes, chaining,
+                   history, completion); no command implementations
   BootSequence.tsx CRT power on/off, boot/shutdown typing, matrix rain
   ThemeSwitcher.tsx Phosphor theme dots + CRT toggle
   LangLink.tsx     EN | ZH switch, remembers manual choice
@@ -23,7 +24,11 @@ components/
   RebootButton.tsx Dispatches `portal-reboot`
 lib/
   terminal/
-    commands.ts    Command registry — extension point for new commands
+    commands.ts    Command registry — single dispatch table
+    types.ts       CommandContext contract for handlers
+    core.ts        Filesystem commands (ls, cd, cat, grep, …)
+    system.ts      System/info commands (whoami, ps, lang, …)
+    eggs.ts        Easter eggs (sl, cmatrix, hack, eva, …)
   content.ts       All copy for both locales + product data. Single source
                    for tagline/intro; terminal and metadata read from here
                    where practical.
@@ -43,12 +48,13 @@ scripts/
 - **New product**: add to `content.products` (both locales) — the terminal
   filesystem, cards and activity log pick it up from there. In-development
   products go in `content.inDevProjects`.
-- **New terminal command**: write a handler in `lib/terminal/commands.ts`
-  and add it to `registry`; register the name in `COMMANDS`
-  (`lib/terminal-fs.ts`) for Tab completion. The filesystem mirrors Linux:
-  `/bin` holds core commands only, `/usr/bin` normal commands, `/usr/games`
-  easter eggs (add eggs to `EGG_COMMANDS`). Legacy commands still live in
-  the `Terminal.tsx` switch and migrate to the registry opportunistically.
+- **New terminal command**: write a handler in `lib/terminal/core.ts`,
+  `system.ts` or `eggs.ts` and add it to that module's map; register the
+  name in `COMMANDS` (`lib/terminal-fs.ts`) for Tab completion. Handlers
+  receive a `CommandContext` (see `types.ts`) and return `true`/`false`
+  or a new cwd string. The filesystem mirrors Linux: `/bin` holds core
+  commands only, `/usr/bin` normal commands, `/usr/games` easter eggs
+  (add eggs to `EGG_COMMANDS`).
 - **Styles**: use the design tokens (`--fs-*`, `--control-h`, theme colour
   variables). Theme colours must go through variables so green/amber/cyan
   stay consistent. Append new rules at the end of `globals.css`.
