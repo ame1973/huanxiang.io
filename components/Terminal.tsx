@@ -550,7 +550,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
       case 'sl': {
         out.push(zh ? '你係咪想打 ls？火車嚟喇。' : 'you meant ls. here comes the train.');
         setEgg('sl');
-        setTimeout(() => setEgg(null), 7200);
+        setTimeout(() => setEgg(null), 4200);
         break;
       }
       case 'cmatrix':
@@ -560,7 +560,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
       case 'nyancat': {
         out.push('nyan nyan nyan…');
         setEgg('nyancat');
-        setTimeout(() => setEgg(null), 7200);
+        setTimeout(() => setEgg(null), 4200);
         break;
       }
       case 'hack': {

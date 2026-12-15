@@ -425,3 +425,4 @@ a { color: var(--green); }
 .boot-overlay .ascii { margin-left: 0; margin-right: 0; }
 .boot-lines { text-align: left; }
 @media (max-width: 640px) { .boot-overlay { padding: 4vh 5vw; } }
+.egg-run pre { animation-duration: 4.2s; }
