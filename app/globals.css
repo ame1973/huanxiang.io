@@ -384,3 +384,26 @@ a { color: var(--green); }
 .interactive-terminal .sigil { white-space: nowrap; font-size: var(--fs-xs); }
 .terminal-output div { white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 640px) { .interactive-terminal form { flex-wrap: wrap; } .interactive-terminal input { min-width: 120px; } }
+
+/* Terminal input/output distinction, like a real shell */
+.interactive-terminal { background: #030503; box-shadow: inset 0 0 24px rgba(0,0,0,0.65); }
+.term-cmd { margin-top: 10px; }
+.term-cmd:first-child { margin-top: 0; }
+.term-prompt { color: var(--green); font-weight: 700; text-shadow: 0 0 6px var(--glow); }
+.term-input-text { color: #f2fff0; font-weight: 700; }
+.term-out { color: #93b18e; }
+.term-err { color: #ff9d94; }
+.interactive-terminal form { border-top: 1px dashed var(--line-soft); margin-top: 10px; padding-top: 10px; }
+.interactive-terminal .sigil { color: var(--green); font-weight: 700; text-shadow: 0 0 6px var(--glow); }
+.interactive-terminal input { color: #f2fff0; font-weight: 700; }
+.at-field { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(20, 4, 0, 0.35); pointer-events: auto; }
+.at-field svg { width: min(78vmin, 560px); height: min(78vmin, 560px); filter: drop-shadow(0 0 18px rgba(255, 140, 0, 0.85)); }
+.at-ring { fill: rgba(255, 140, 0, 0.07); stroke: #ffa028; stroke-width: 1.6; transform-origin: center; animation: at-expand 2.6s ease-out both; }
+@keyframes at-expand {
+  0% { transform: scale(0.25); opacity: 0; }
+  18% { opacity: 1; }
+  55% { transform: scale(1.04); opacity: 1; }
+  78% { transform: scale(1); opacity: 0.95; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .at-ring { animation: none; } }

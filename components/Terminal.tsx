@@ -131,7 +131,7 @@ const COMMANDS = [
   'help', 'man', 'ls', 'cd', 'pwd', 'cat', 'head', 'tail', 'tree', 'find', 'grep',
   'wc', 'file', 'stat', 'du', 'df', 'echo', 'whoami', 'hostname', 'uname', 'date',
   'uptime', 'id', 'env', 'printenv', 'history', 'clear', 'open', 'xdg-open', 'which',
-  'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit',
+  'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit', 'eva',
   'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'vim', 'nano', 'top', 'ping', 'curl', 'ssh',
 ];
 
@@ -183,6 +183,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const [cwd, setCwd] = useState(HOME);
   const [history, setHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
+  const [atField, setAtField] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
@@ -507,6 +508,22 @@ export default function Terminal({ locale }: { locale: Locale }) {
         else { ctx.ok = false; out.push(zh ? '用法：open nexa | open eva' : 'usage: open nexa | open eva'); }
         break;
       }
+      case 'eva': {
+        out.push(
+          'AT FIELD — 展開',
+          '        .-=========-.',
+          '      /  .-=======-.  \\',
+          '     |  /  .-===-.  \\  |',
+          '     | |  |  EVA  |  | |',
+          '     |  \\  .-===-.  /  |',
+          '      \\  .-=======-.  /',
+          '        .-=========-.',
+          zh ? '絕對領域，拒絕一切。' : 'absolute territory. nothing gets through.',
+        );
+        setAtField(true);
+        setTimeout(() => setAtField(false), 2600);
+        break;
+      }
       case 'products':
         out.push('nexa-home/    eva-archive/    homebox/    gallery-go/    stock-portfolio-manager/');
         break;
@@ -613,9 +630,23 @@ export default function Terminal({ locale }: { locale: Locale }) {
   return (
     <div className="interactive-terminal" onClick={() => inputRef.current?.focus()}>
       <div className="terminal-output" role="log" aria-live="polite" ref={outputRef}>
-        {lines.map((line, i) => (
-          <div key={i}>{line || ' '}</div>
-        ))}
+        {lines.map((line, i) => {
+          const promptMatch = line.match(/^(huanxiang@portal:[^$]*\$|\$)\s?(.*)$/);
+          const isError = /not found|denied|No such|Not a directory|read-only|唯讀|用法|usage:/.test(line);
+          if (promptMatch) {
+            return (
+              <div key={i} className="term-cmd">
+                <span className="term-prompt">{promptMatch[1]}</span>{' '}
+                <span className="term-input-text">{promptMatch[2]}</span>
+              </div>
+            );
+          }
+          return (
+            <div key={i} className={isError ? 'term-err' : 'term-out'}>
+              {line || ' '}
+            </div>
+          );
+        })}
       </div>
       <form
         onSubmit={(e) => {
@@ -668,6 +699,23 @@ export default function Terminal({ locale }: { locale: Locale }) {
           placeholder="help"
         />
       </form>
+      {atField && (
+        <div className="at-field" aria-hidden="true" onClick={() => setAtField(false)}>
+          <svg viewBox="0 0 200 200">
+            {[92, 72, 52, 32].map((r, i) => (
+              <polygon
+                key={r}
+                className="at-ring"
+                style={{ animationDelay: `${i * 0.16}s` }}
+                points={Array.from({ length: 8 }, (_, k) => {
+                  const a = (Math.PI / 4) * k + Math.PI / 8;
+                  return `${100 + r * Math.cos(a)},${100 + r * Math.sin(a)}`;
+                }).join(' ')}
+              />
+            ))}
+          </svg>
+        </div>
+      )}
     </div>
   );
 }
