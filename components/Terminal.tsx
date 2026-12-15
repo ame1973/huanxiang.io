@@ -82,6 +82,15 @@ function buildFs(locale: Locale): Node {
           },
         },
       },
+      bin: {
+        type: 'dir',
+        children: Object.fromEntries(
+          ['sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'eva', 'reboot'].map((name) => [
+            name,
+            { type: 'exec', url: '', label: name } as Node,
+          ]),
+        ),
+      },
       etc: {
         type: 'dir',
         children: {
@@ -285,7 +294,9 @@ export default function Terminal({ locale }: { locale: Locale }) {
     if (cmd.startsWith('./') || cmd.startsWith('/')) {
       const node = nodeAt(cmd);
       if (!node) { ctx.ok = false; out.push(`bash: ${cmd}: No such file or directory`); }
-      else if (node.type === 'exec') {
+      else if (node.type === 'exec' && !node.url) {
+        return runSingle(node.label, currentCwd, out);
+      } else if (node.type === 'exec') {
         out.push(`opening ${node.label} …`);
         window.open(node.url, '_blank', 'noopener');
       } else if (node.type === 'dir') { ctx.ok = false; out.push(`bash: ${cmd}: Is a directory`); }
@@ -539,7 +550,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
       case 'sl': {
         out.push(zh ? '你係咪想打 ls？火車嚟喇。' : 'you meant ls. here comes the train.');
         setEgg('sl');
-        setTimeout(() => setEgg(null), 4200);
+        setTimeout(() => setEgg(null), 7200);
         break;
       }
       case 'cmatrix':
@@ -549,14 +560,24 @@ export default function Terminal({ locale }: { locale: Locale }) {
       case 'nyancat': {
         out.push('nyan nyan nyan…');
         setEgg('nyancat');
-        setTimeout(() => setEgg(null), 4200);
+        setTimeout(() => setEgg(null), 7200);
         break;
       }
       case 'hack': {
-        const steps = ['[####------] 40% bypassing firewall…', '[#######---] 70% cracking password…', '[##########] 100% …', 'ACCESS DENIED. nice try.'];
+        const steps = [
+          'target: huanxiang.io (127.0.0.1)',
+          '[#---------] 10% scanning ports… 22, 80, 443 open',
+          '[###-------] 30% fingerprinting… nginx / next.js',
+          '[#####-----] 50% bypassing firewall…',
+          '[#######---] 70% cracking password… hunter2?',
+          '[########--] 85% escalating privileges…',
+          '[#########-] 95% injecting payload…',
+          '[##########] 100% …',
+          'ACCESS DENIED. AT Field detected. nice try.',
+        ];
         out.push('initialising hack sequence…');
         steps.forEach((line, i) => {
-          setTimeout(() => setLines((prev) => [...prev, line].slice(-80)), 650 * (i + 1));
+          setTimeout(() => setLines((prev) => [...prev, line].slice(-80)), 550 * (i + 1));
         });
         break;
       }
@@ -709,7 +730,12 @@ export default function Terminal({ locale }: { locale: Locale }) {
   }
 
   return (
-    <div className="interactive-terminal" onClick={() => inputRef.current?.focus()}>
+    <div
+      className="interactive-terminal"
+      onClick={() => {
+        if (!window.getSelection()?.toString()) inputRef.current?.focus();
+      }}
+    >
       <div className="terminal-output" role="log" aria-live="polite" ref={outputRef}>
         {lines.map((line, i) => {
           const promptMatch = line.match(/^(huanxiang@portal:[^$]*\$)\s?(.*)$/);

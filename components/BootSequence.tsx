@@ -174,10 +174,11 @@ export default function BootSequence() {
         drops[i] = y * size > canvas.height && Math.random() > 0.976 ? 0 : y + 1;
       });
     }, 50);
-    const stop = setTimeout(() => setMatrix(false), 6000);
+    const stopOnKey = () => setMatrix(false);
+    window.addEventListener('keydown', stopOnKey);
     return () => {
       clearInterval(timer);
-      clearTimeout(stop);
+      window.removeEventListener('keydown', stopOnKey);
     };
   }, [matrix]);
 

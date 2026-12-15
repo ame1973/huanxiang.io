@@ -416,3 +416,8 @@ a { color: var(--green); }
 .egg-nyancat pre { background: linear-gradient(90deg, #ff6b6b, #ffa028, #ffd93d, #6bcb77, #4dd8ff, #b983ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
 @keyframes egg-cross { from { transform: translateX(105vw); } to { transform: translateX(-110%); } }
 @media (prefers-reduced-motion: reduce) { .egg-run pre { animation-duration: 0.01s; } }
+.interactive-terminal, .terminal-output, .term-out, .term-cmd { user-select: text; -webkit-user-select: text; }
+.egg-run { z-index: 120; bottom: 12vh; background: rgba(3,5,3,0.72); padding: 10px 0; }
+.egg-run pre { font-size: clamp(10px, 1.8vw, 17px); animation-duration: 5s; }
+.egg-run pre { animation-duration: 7s; }
+@keyframes egg-cross { from { transform: translateX(70vw); } to { transform: translateX(-105%); } }
