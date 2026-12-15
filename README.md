@@ -28,3 +28,8 @@ npm run build   # static output in out/
 Deployment runs from `.github/workflows/pages.yml` on pushes to `main`.
 The custom domain `huanxiang.io` is configured in the repository's Pages settings
 (add `public/CNAME` containing `huanxiang.io` when the domain is switched over).
+
+## Architecture
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the code layout,
+conventions for adding products/commands, and automation.
