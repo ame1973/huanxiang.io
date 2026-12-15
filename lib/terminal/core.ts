@@ -5,7 +5,7 @@ import { manPage } from './man';
 
 const help: CommandHandler = (ctx) => {
   ctx.out.push(
-    ctx.zh ? '可用指令（唯讀模擬）：' : 'available commands (read-only simulation):',
+    ctx.zh ? '可用指令：' : 'available commands:',
     '  ls [-la] [path]     cd <path>        pwd',
     '  cat <file>          head/tail <file> tree [path]',
     '  find [path]         grep <text> <file>',

@@ -131,12 +131,36 @@ const top: CommandHandler = (ctx) => {
 };
 
 const ping: CommandHandler = (ctx) => {
-  ctx.out.push(`PING ${ctx.args[0] ?? 'huanxiang.io'}: 64 bytes, time=0.42 ms`);
+  const host = ctx.args.find((a) => !a.startsWith('-')) ?? 'huanxiang.io';
+  const countIdx = ctx.args.indexOf('-c');
+  const count = Math.min(10, Math.max(1, Number(ctx.args[countIdx + 1]) || 4));
+  const ip = host === 'huanxiang.io' ? '185.199.108.153' : '203.0.113.7';
+  ctx.out.push(`PING ${host} (${ip}) 56(84) bytes of data.`);
+  const times: number[] = [];
+  for (let i = 1; i <= count; i += 1) {
+    const t = 0.3 + Math.random() * 2.4 + (Math.random() < 0.15 ? 18 : 0);
+    times.push(t);
+    const line = `64 bytes from ${host} (${ip}): icmp_seq=${i} ttl=64 time=${t.toFixed(2)} ms`;
+    if (ctx.piped) ctx.out.push(line);
+    else ctx.schedule(() => ctx.appendLines([line]), 650 * i);
+  }
+  const stats = [
+    '',
+    `--- ${host} ping statistics ---`,
+    `${count} packets transmitted, ${count} received, 0% packet loss`,
+    `rtt min/avg/max = ${Math.min(...times).toFixed(2)}/${(times.reduce((a, b) => a + b, 0) / count).toFixed(2)}/${Math.max(...times).toFixed(2)} ms`,
+  ];
+  if (ctx.piped) ctx.out.push(...stats);
+  else ctx.schedule(() => ctx.appendLines(stats), 650 * (count + 1));
   return true;
 };
 
 const curl: CommandHandler = (ctx) => {
-  ctx.out.push(ctx.zh ? '（模擬）200 OK' : '(simulated) 200 OK');
+  const target = ctx.args.find((a) => !a.startsWith('-'));
+  if (!target) { ctx.ok = false; ctx.out.push('curl: try \'curl --help\' for more information'); return true; }
+  const url = /^https?:\/\//.test(target) ? target : `https://${target}`;
+  ctx.out.push(`opening ${url} …`);
+  window.open(url, '_blank', 'noopener');
   return true;
 };
 
