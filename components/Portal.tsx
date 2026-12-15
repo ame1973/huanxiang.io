@@ -187,6 +187,29 @@ export default async function Portal({ locale }: { locale: Locale }) {
           </div>
         </section>
 
+        <section id="stack" aria-labelledby="stack-title">
+          <h2 id="stack-title" className="section-title">
+            <span className="sigil">#</span> {t.skillsTitle}
+          </h2>
+          <div className="skills-grid">
+            {t.skills.map((group) => (
+              <div className="skills-group" key={group.group}>
+                <h3>{group.group}</h3>
+                <ul>
+                  {group.items.map(([name, level]) => (
+                    <li key={name as string}>
+                      <span className="skill-name">{name}</span>
+                      <span className="skill-bar" aria-label={`${level}/5`}>
+                        {'█'.repeat(level as number)}{'░'.repeat(5 - (level as number))}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
+
         <section id="contact" className="contact" aria-labelledby="contact-title">
           <h2 id="contact-title" className="section-title">
             <span className="sigil">#</span> {t.contactTitle}

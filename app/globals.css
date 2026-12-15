@@ -463,3 +463,9 @@ a { color: var(--green); }
 .magi-unit-name { letter-spacing: 0.2em; font-size: 14px; }
 .magi-unit-verdict { font-size: 34px; font-weight: 900; color: #ff5252; margin-top: 8px; }
 .magi-result { font-size: clamp(16px, 3vw, 22px); letter-spacing: 0.2em; color: #ffd9b3; animation: magi-vote 0.4s 1.7s both; }
+.skills-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.skills-group { border: 1px solid var(--line-soft); padding: 14px 16px; background: rgba(5,8,5,0.6); }
+.skills-group h3 { margin: 0 0 10px; color: var(--green); font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; }
+.skills-group ul { list-style: none; margin: 0; padding: 0; }
+.skills-group li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
+.skill-bar { color: var(--green); letter-spacing: 2px; }
