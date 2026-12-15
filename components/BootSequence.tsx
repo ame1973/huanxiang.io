@@ -121,8 +121,13 @@ export default function BootSequence() {
 
   // Reboot button / terminal `reboot` command.
   useEffect(() => {
+    const onMatrix = () => setMatrix(true);
     window.addEventListener('portal-reboot', playReboot);
-    return () => window.removeEventListener('portal-reboot', playReboot);
+    window.addEventListener('portal-matrix', onMatrix);
+    return () => {
+      window.removeEventListener('portal-reboot', playReboot);
+      window.removeEventListener('portal-matrix', onMatrix);
+    };
   }, [playReboot]);
 
   // Any key skips the sequence.

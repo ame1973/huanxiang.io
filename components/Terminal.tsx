@@ -127,11 +127,36 @@ function displayPath(cwd: string): string {
   return cwd === HOME ? '~' : cwd.startsWith(HOME + '/') ? '~' + cwd.slice(HOME.length) : cwd;
 }
 
+const TRAIN = String.raw`
+      ====        ________                ___________
+  _D _|  |_______/        \__I_I_____===__|_________|
+   |(_)---  |   H\________/ |   |        =|___ ___|
+   /     |  |   H  |  |     |   |         ||_| |_||
+  |      |  |   H  |__--------------------| [___] |
+  | ________|___H__/__|_____/[][]~\_______|       |
+  |/ |   |-----------I_____I [][] []  D   |=======|__
+__/ =| o |=-~~\  /~~\  /~~\  /~~\ ____Y___________|__
+ |/-=|___|=    ||    ||    ||    |_____/~\___/
+  \_/      \O=====O=====O=====O_/      \_/
+`;
+
+const NYANCAT = String.raw`
+  +      o     +              o
+    +             o     +       +
+  o          +           o
+      +        o  +        +
+   /\_/\  +       o      +
+  ( o.o )   ~ ~ ~ ~ ~ ~
+   > ^ <  ~ ~ ~ ~ ~ ~ ~
+  /|   |\   ~ ~ ~ ~ ~ ~
+ (_|   |_)    nyan~
+`;
+
 const COMMANDS = [
   'help', 'man', 'ls', 'cd', 'pwd', 'cat', 'head', 'tail', 'tree', 'find', 'grep',
   'wc', 'file', 'stat', 'du', 'df', 'echo', 'whoami', 'hostname', 'uname', 'date',
   'uptime', 'id', 'env', 'printenv', 'history', 'clear', 'open', 'xdg-open', 'which',
-  'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit', 'eva',
+  'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit', 'eva', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'theme',
   'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'vim', 'nano', 'top', 'ping', 'curl', 'ssh',
 ];
 
@@ -184,6 +209,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const [history, setHistory] = useState<string[]>([]);
   const [histIdx, setHistIdx] = useState(-1);
   const [atField, setAtField] = useState(false);
+  const [egg, setEgg] = useState<'sl' | 'nyancat' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
@@ -510,6 +536,52 @@ export default function Terminal({ locale }: { locale: Locale }) {
         else { ctx.ok = false; out.push(zh ? '用法：open nexa | open eva' : 'usage: open nexa | open eva'); }
         break;
       }
+      case 'sl': {
+        out.push(zh ? '你係咪想打 ls？火車嚟喇。' : 'you meant ls. here comes the train.');
+        setEgg('sl');
+        setTimeout(() => setEgg(null), 4200);
+        break;
+      }
+      case 'cmatrix':
+        out.push('wake up, neo…');
+        window.dispatchEvent(new Event('portal-matrix'));
+        break;
+      case 'nyancat': {
+        out.push('nyan nyan nyan…');
+        setEgg('nyancat');
+        setTimeout(() => setEgg(null), 4200);
+        break;
+      }
+      case 'hack': {
+        const steps = ['[####------] 40% bypassing firewall…', '[#######---] 70% cracking password…', '[##########] 100% …', 'ACCESS DENIED. nice try.'];
+        out.push('initialising hack sequence…');
+        steps.forEach((line, i) => {
+          setTimeout(() => setLines((prev) => [...prev, line].slice(-80)), 650 * (i + 1));
+        });
+        break;
+      }
+      case 'coffee':
+      case 'brew': {
+        out.push(
+          '      ( (',
+          '       ) )',
+          '    ._______.',
+          '    |       |]',
+          '    \\       /',
+          "     '-----'",
+          zh ? '咖啡沖好。繼續寫 code。' : 'coffee ready. back to code.',
+        );
+        break;
+      }
+      case 'theme': {
+        const name = (args[0] ?? '').toLowerCase();
+        if (['green', 'amber', 'cyan'].includes(name)) {
+          document.documentElement.dataset.theme = name;
+          localStorage.setItem('portal-theme', name);
+          out.push(`theme: ${name}`);
+        } else out.push('usage: theme green | amber | cyan');
+        break;
+      }
       case 'eva': {
         out.push(
           'AT FIELD — 展開',
@@ -708,6 +780,11 @@ export default function Terminal({ locale }: { locale: Locale }) {
           placeholder="help"
         />
       </form>
+      {egg && (
+        <div className={`egg-run egg-${egg}`} aria-hidden="true">
+          <pre>{egg === 'sl' ? TRAIN : NYANCAT}</pre>
+        </div>
+      )}
       {atField && (
         <div className="at-field" aria-hidden="true" onClick={() => { if (atTimerRef.current) clearTimeout(atTimerRef.current); setAtField(false); }}>
           <svg viewBox="0 0 200 200">

@@ -410,3 +410,9 @@ a { color: var(--green); }
 .at-ring { transform-box: fill-box; transform-origin: center; }
 .at-field { animation: at-bg 2.6s ease-out both; }
 @keyframes at-bg { 0% { background: rgba(20,4,0,0); } 20% { background: rgba(20,4,0,0.42); } 80% { background: rgba(20,4,0,0.42); } 100% { background: rgba(20,4,0,0); } }
+.egg-run { position: fixed; left: 0; right: 0; bottom: 8vh; z-index: 90; pointer-events: none; overflow: hidden; }
+.egg-run pre { font-family: inherit; font-size: clamp(8px, 1.5vw, 15px); line-height: 1.2; white-space: pre; width: max-content; animation: egg-cross 4.2s linear both; }
+.egg-sl pre { color: var(--green); text-shadow: 0 0 8px var(--glow); }
+.egg-nyancat pre { background: linear-gradient(90deg, #ff6b6b, #ffa028, #ffd93d, #6bcb77, #4dd8ff, #b983ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes egg-cross { from { transform: translateX(105vw); } to { transform: translateX(-110%); } }
+@media (prefers-reduced-motion: reduce) { .egg-run pre { animation-duration: 0.01s; } }
