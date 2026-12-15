@@ -504,3 +504,34 @@ body.crt { text-shadow: 0.6px 0 rgba(255,70,70,0.28), -0.6px 0 rgba(70,180,255,0
 html.boot-lock, html.boot-lock body { overflow: hidden !important; scrollbar-width: none; }
 html.boot-lock::-webkit-scrollbar, html.boot-lock body::-webkit-scrollbar { display: none; }
 .boot-overlay { overscroll-behavior: none; touch-action: none; }
+
+/* CRT power-on transition: centre dot → horizontal line → vertical expansion */
+.phase-poweron::before {
+  content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
+  margin: -3px; border-radius: 50%; background: #eaffea;
+  box-shadow: 0 0 24px 8px rgba(216,255,210,0.65);
+  animation: crt-poweron-dot 0.9s ease-out both; pointer-events: none;
+}
+.phase-poweron::after {
+  content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
+  background: linear-gradient(90deg, transparent, #d8ffd2 18%, #ffffff 50%, #d8ffd2 82%, transparent);
+  box-shadow: 0 0 22px 4px rgba(180,255,175,0.75);
+  transform-origin: center; animation: crt-poweron-line 0.9s ease-out both; pointer-events: none;
+}
+@keyframes crt-poweron-dot {
+  0% { opacity: 0; transform: scale(0.4); }
+  16% { opacity: 1; transform: scale(1.7); }
+  42% { opacity: 1; transform: scale(1.1); }
+  70%, 100% { opacity: 0; transform: scale(2.4); }
+}
+@keyframes crt-poweron-line {
+  0%, 30% { opacity: 0; transform: scaleX(0.02); }
+  48% { opacity: 1; transform: scaleX(0.55); }
+  66% { opacity: 1; transform: scaleX(1); }
+  84% { opacity: 0.55; transform: scaleY(14); }
+  100% { opacity: 0; transform: scaleY(90); }
+}
+.phase-poweron .crt-screen { animation: crt-power-on 0.9s ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .phase-poweron::before, .phase-poweron::after { animation: none !important; opacity: 0; }
+}

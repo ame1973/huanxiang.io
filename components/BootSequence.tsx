@@ -121,7 +121,7 @@ export default function BootSequence() {
         setPhase('idle');
         sessionStorage.setItem('portal-booted', '1');
       });
-    }, 620);
+    }, 900);
   }, [clearTimers, later, typeLines]);
 
   const playReboot = useCallback(() => {
