@@ -535,3 +535,21 @@ html.boot-lock::-webkit-scrollbar, html.boot-lock body::-webkit-scrollbar { disp
 @media (prefers-reduced-motion: reduce) {
   .phase-poweron::before, .phase-poweron::after { animation: none !important; opacity: 0; }
 }
+
+/* Boot complete → site reveal: brightness flash, overlay dissolves */
+.phase-reveal { animation: boot-reveal 0.65s ease-out both; pointer-events: none; }
+.phase-reveal .crt-screen { animation: boot-reveal-screen 0.65s ease-out both; }
+@keyframes boot-reveal {
+  0% { opacity: 1; }
+  22% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes boot-reveal-screen {
+  0% { transform: scale(1); filter: brightness(1); }
+  22% { transform: scale(1.012); filter: brightness(2.1); }
+  55% { transform: scale(1.02); filter: brightness(1.25); }
+  100% { transform: scale(1.035); filter: brightness(1); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phase-reveal, .phase-reveal .crt-screen { animation: none !important; }
+}

@@ -52,7 +52,7 @@ const SHUTDOWN_LINES = [
   'system halted.',
 ];
 
-type Phase = 'idle' | 'poweron' | 'boot' | 'shutdown' | 'collapse' | 'off';
+type Phase = 'idle' | 'poweron' | 'boot' | 'reveal' | 'shutdown' | 'collapse' | 'off';
 
 const CHAR_MS = 1;
 const LINE_PAUSE_MS = 15;
@@ -118,8 +118,9 @@ export default function BootSequence() {
     later(() => {
       setPhase('boot');
       typeLines(BOOT_LINES, () => {
-        setPhase('idle');
+        setPhase('reveal');
         sessionStorage.setItem('portal-booted', '1');
+        later(() => setPhase('idle'), 650);
       });
     }, 900);
   }, [clearTimers, later, typeLines]);
