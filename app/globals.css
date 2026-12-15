@@ -469,3 +469,32 @@ a { color: var(--green); }
 .skills-group ul { list-style: none; margin: 0; padding: 0; }
 .skills-group li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; }
 .skill-bar { color: var(--green); letter-spacing: 2px; }
+/* Global CRT: above everything incl. games/overlays */
+body.crt::after {
+  z-index: 300;
+  background:
+    repeating-linear-gradient(0deg, rgba(0,0,0,0.34) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(255,60,60,0.045) 0 1px, rgba(60,255,120,0.045) 1px 2px, rgba(60,120,255,0.045) 2px 3px),
+    radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.52) 100%);
+  animation: crt-global-flicker 4.2s steps(1) infinite;
+}
+body.crt::before {
+  content: ''; position: fixed; left: 0; right: 0; top: -18vh; height: 16vh;
+  z-index: 301; pointer-events: none;
+  background: linear-gradient(180deg, transparent, rgba(190,255,185,0.07), transparent);
+  animation: crt-global-roll 7s linear infinite;
+}
+@keyframes crt-global-roll { to { transform: translateY(135vh); } }
+@keyframes crt-global-flicker {
+  0%, 100% { opacity: 1; }
+  3% { opacity: 0.86; }
+  4% { opacity: 1; }
+  47% { opacity: 0.94; }
+  48% { opacity: 1; }
+  82% { opacity: 0.9; }
+  83% { opacity: 1; }
+}
+body.crt { text-shadow: 0.6px 0 rgba(255,70,70,0.28), -0.6px 0 rgba(70,180,255,0.28); }
+@media (prefers-reduced-motion: reduce) {
+  body.crt::after, body.crt::before { animation: none !important; }
+}
