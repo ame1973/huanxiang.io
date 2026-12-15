@@ -132,7 +132,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
           '  open <name>         ./visit  ./github   (in a product dir)',
           '  lang zh|en          reboot           contact',
           '  cd -                cat README.md | grep Go',
-          zh ? '  ls /bin             ← 彩蛋住喺呢度' : '  ls /bin             ← easter eggs live here',
+          zh ? '  ls /usr/games             ← 彩蛋住喺呢度' : '  ls /usr/games             ← easter eggs live here',
           zh ? '提示：Tab 補全，↑↓ 翻歷史，Ctrl+L 清屏，支援 | ; && ||' : 'tips: Tab completes, ↑↓ history, Ctrl+L clears; | ; && || work',
         );
         break;

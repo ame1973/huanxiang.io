@@ -90,9 +90,10 @@ export function buildFs(locale: Locale): Node {
       bin: {
         type: 'dir',
         children: Object.fromEntries(
-          // Core commands + every easter egg. Shell builtins (cd, help,
-          // history, exit, logout) have no file, as in a real Linux.
-          ['ls', 'cat', 'echo', 'pwd', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'brew', 'eva', 'reboot', '42', 'weather', 'banner', 'figlet', 'yes', 'telnet', 'ssh'].map((name) => [
+          // Core commands only, as in a real Linux. Shell builtins (cd,
+          // help, history, exit, logout) have no file; easter eggs live
+          // in /usr/games.
+          ['ls', 'cat', 'echo', 'pwd', 'reboot'].map((name) => [
             name,
             { type: 'exec', url: '', label: name } as Node,
           ]),
@@ -104,7 +105,13 @@ export function buildFs(locale: Locale): Node {
           bin: {
             type: 'dir',
             children: Object.fromEntries(
-              COMMANDS.filter((name) => !BUILTINS.includes(name)).map((name) => [name, { type: 'exec', url: '', label: name } as Node]),
+              COMMANDS.filter((name) => !BUILTINS.includes(name) && !EGG_COMMANDS.includes(name)).map((name) => [name, { type: 'exec', url: '', label: name } as Node]),
+            ),
+          },
+          games: {
+            type: 'dir',
+            children: Object.fromEntries(
+              EGG_COMMANDS.map((name) => [name, { type: 'exec', url: '', label: name } as Node]),
             ),
           },
         },
@@ -227,7 +234,7 @@ export function bannerText(text: string): string[] {
 }
 
 export const EGG_COMMANDS = [
-  'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'eva', '42', 'banner', 'yes',
+  'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'brew', 'eva', '42', 'banner', 'figlet', 'yes',
   'telnet', 'snake', 'tetris',
 ];
 
@@ -236,7 +243,7 @@ export const COMMANDS = [
   'wc', 'file', 'stat', 'du', 'df', 'echo', 'whoami', 'hostname', 'uname', 'date',
   'uptime', 'id', 'env', 'printenv', 'history', 'clear', 'open', 'xdg-open', 'which',
   'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit', 'logout', 'eva', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'brew', 'theme', '42', 'weather', 'banner', 'figlet', 'yes', 'telnet',
-  'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'chown', 'ln', 'vim', 'vi', 'nano', 'emacs', 'top', 'htop', 'ping', 'curl', 'wget', 'ssh',
+  'cal', 'snake', 'tetris', 'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'chown', 'ln', 'vim', 'vi', 'nano', 'emacs', 'top', 'htop', 'ping', 'curl', 'wget', 'ssh',
 ];
 
 /** Shell builtins: no file in /bin or /usr/bin, as in a real Linux. */
