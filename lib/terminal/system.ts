@@ -28,8 +28,85 @@ const date: CommandHandler = (ctx) => {
 };
 
 const uptime: CommandHandler = (ctx) => {
+  if (ctx.args.includes('--since')) {
+    const launched = new Date('2026-12-14T00:00:00+08:00');
+    const days = Math.floor((Date.now() - launched.getTime()) / 86400000);
+    ctx.out.push(`2026-12-14 (${days} ${ctx.zh ? '日' : 'days'})`);
+    return true;
+  }
   const s = Math.floor((Date.now() - ctx.bootTime) / 1000);
   ctx.out.push(` up ${Math.floor(s / 60)} min, ${s % 60} sec, 1 user, load average: 0.08, 0.03, 0.01`);
+  return true;
+};
+
+const whois: CommandHandler = (ctx) => {
+  const domain = ctx.args.find((a) => !a.startsWith('-')) ?? 'huanxiang.io';
+  ctx.out.push(
+    `Domain Name: ${domain.toUpperCase()}`,
+    'Registry Domain ID: 1337_HUANXIANG',
+    'Registrar: HuanXiang Domains',
+    'Updated Date: 2026-12-14T00:00:00Z',
+    'Creation Date: 2026-12-14T00:00:00Z',
+    'Registry Expiry Date: 2036-12-14T00:00:00Z',
+    'Domain Status: clientTransferProhibited',
+    'Registrant Organization: HuanXiang / Jimmy',
+    'Name Server: NS1.HUANXIANG.IO',
+    'Name Server: NS2.HUANXIANG.IO',
+    'DNSSEC: signedDelegation',
+    ctx.zh ? '>>> 資料由 AT Field 保管 <<<' : '>>> data guarded by AT Field <<<',
+  );
+  return true;
+};
+
+const dig: CommandHandler = (ctx) => {
+  const host = ctx.args.find((a) => !a.startsWith('-')) ?? 'huanxiang.io';
+  const type = (ctx.args.find((a) => ['A', 'AAAA', 'MX', 'TXT', 'NS', 'CNAME'].includes(a.toUpperCase())) ?? 'A').toUpperCase();
+  const answers: Record<string, string[]> = {
+    A: ['185.199.108.153', '185.199.109.153', '185.199.110.153', '185.199.111.153'],
+    AAAA: ['2606:50c0:8000::153', '2606:50c0:8001::153'],
+    MX: ['10 mail.huanxiang.io.'],
+    TXT: ['"v=spf1 -all"', '"at-field=active"'],
+    NS: ['ns1.huanxiang.io.', 'ns2.huanxiang.io.'],
+    CNAME: ['ame1973.github.io.'],
+  };
+  ctx.out.push(
+    `; <<>> DiG 9.18 <<>> ${host} ${type}`,
+    ';; QUESTION SECTION:',
+    `;${host}.\t\tIN\t${type}`,
+    '',
+    ';; ANSWER SECTION:',
+    ...answers[type].map((a) => `${host}.\t300\tIN\t${type}\t${a}`),
+    '',
+    `;; Query time: ${Math.floor(8 + Math.random() * 30)} msec`,
+    ';; SERVER: 1.1.1.1#53(1.1.1.1)',
+  );
+  return true;
+};
+
+const git: CommandHandler = (ctx) => {
+  if (ctx.args[0] !== 'log') {
+    ctx.out.push(ctx.args[0] ? `git: '${ctx.args[0]}' is not a git command. See 'git --help'.` : 'usage: git log');
+    ctx.ok = !ctx.args[0] ? false : ctx.ok;
+    return true;
+  }
+  ctx.out.push(ctx.zh ? '查詢 GitHub 中…' : 'fetching from GitHub…');
+  const repos = ['nexa-home', 'eva-archive'];
+  const promise = Promise.all(repos.map((r) =>
+    fetch(`https://api.github.com/repos/ame1973/${r}/commits?per_page=3`)
+      .then((res) => res.json())
+      .then((data) => (Array.isArray(data) ? data.map((c: { sha: string; commit: { message: string; author: { date: string } } }) => ({
+        repo: r, sha: c.sha.slice(0, 7),
+        msg: c.commit.message.split('\n')[0],
+        date: c.commit.author.date.slice(0, 10),
+      })) : []))
+      .catch(() => []),
+  )).then((all) => {
+    const rows = all.flat().sort((a, b) => b.date.localeCompare(a.date)).slice(0, 6);
+    ctx.appendLines(rows.length
+      ? rows.map((r) => `${r.date} ${r.sha} (${r.repo}) ${r.msg}`)
+      : [ctx.zh ? '查詢失敗，稍後再試。' : 'lookup failed, try again later.']);
+  });
+  ctx.trackAsync(promise);
   return true;
 };
 
@@ -216,4 +293,8 @@ export const systemCommands: Record<string, CommandHandler> = {
   'curl': curl,
   'wget': curl,
   'ssh': ssh,
+  'whois': whois,
+  'dig': dig,
+  'nslookup': dig,
+  'git': git,
 };
