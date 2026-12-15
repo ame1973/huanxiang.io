@@ -190,6 +190,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const bootTimeRef = useRef(Date.now());
   const prevCwdRef = useRef(HOME);
+  const atTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const fsRef = useRef<Node>(buildFs(locale));
   const zh = locale !== 'en';
 
@@ -205,7 +206,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
     const finish = () => {
       setValue('');
       setLines([
-        `$ ${cmd}`,
+        `huanxiang@portal:~$ ${cmd}`,
         'HuanXiang / Jimmy',
         content[locale].tagline,
         zh ? '輸入 "help" 睇指令，或 "cd products" 入去行下' : 'type "help", or "cd products" and look around',
@@ -235,7 +236,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
     rawCmd: string,
     currentCwd: string,
     out: string[],
-    ctx: { stdin?: string[]; historyList: string[]; ok: boolean } = { historyList: history, ok: true },
+    ctx: { stdin?: string[]; historyList: string[]; ok: boolean; piped?: boolean; clear?: boolean } = { historyList: history, ok: true },
   ): string {
     const fs = fsRef.current;
     const trimmed = rawCmd.trim();
@@ -330,8 +331,8 @@ export default function Terminal({ locale }: { locale: Locale }) {
         for (const a of args) {
           const node = nodeAt(a);
           if (!node) noSuch(a);
-          else if (node.type === 'dir') out.push(`cat: ${a}: Is a directory`);
-          else if (node.type === 'exec') out.push(`cat: ${a}: ${zh ? '呢個係可執行檔，直接打 ./' + a.split('/').pop() : 'executable — run ./' + a.split('/').pop()}`);
+          else if (node.type === 'dir') { ctx.ok = false; out.push(`cat: ${a}: Is a directory`); }
+          else if (node.type === 'exec') { ctx.ok = false; out.push(`cat: ${a}: ${zh ? '呢個係可執行檔，直接打 ./' + a.split('/').pop() : 'executable — run ./' + a.split('/').pop()}`); }
           else out.push(...node.body.split('\n'));
         }
         break;
@@ -496,7 +497,8 @@ export default function Terminal({ locale }: { locale: Locale }) {
         break;
       case 'which':
       case 'type':
-        out.push(args[0] && COMMANDS.includes(args[0]) ? `/usr/bin/${args[0]}` : `${args[0] ?? ''} not found`);
+        if (args[0] && COMMANDS.includes(args[0])) out.push(`/usr/bin/${args[0]}`);
+        else { ctx.ok = false; out.push(`${args[0] ?? ''} not found`); }
         break;
       case 'open':
       case 'xdg-open': {
@@ -520,8 +522,12 @@ export default function Terminal({ locale }: { locale: Locale }) {
           '        .-=========-.',
           zh ? '絕對領域，拒絕一切。' : 'absolute territory. nothing gets through.',
         );
-        setAtField(true);
-        setTimeout(() => setAtField(false), 2600);
+        if (!ctx.piped) {
+          if (atTimerRef.current) clearTimeout(atTimerRef.current);
+          setAtField(true);
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          atTimerRef.current = setTimeout(() => setAtField(false), reduced ? 900 : 2600);
+        }
         break;
       }
       case 'products':
@@ -533,24 +539,25 @@ export default function Terminal({ locale }: { locale: Locale }) {
       case 'lang':
         if (args[0]?.startsWith('zh')) { localStorage.setItem('portal-lang', 'zh-Hant'); window.location.href = '/zh-Hant/'; }
         else if (args[0] === 'en') { localStorage.setItem('portal-lang', 'en'); window.location.href = '/'; }
-        else out.push('usage: lang zh | lang en');
+        else { ctx.ok = false; out.push('usage: lang zh | lang en'); }
         break;
       case 'reboot':
         out.push('rebooting …');
         window.dispatchEvent(new Event('portal-reboot'));
         break;
       case 'clear':
-        out.length = 0;
-        setLines([]);
+        ctx.clear = true;
         break;
       case 'exit':
       case 'logout':
         out.push(zh ? '冇得走，呢度就係主頁。' : 'there is no escape — this is the homepage.');
         break;
       case 'sudo':
+        ctx.ok = false;
         out.push(args.join(' ') === 'make me a sandwich' ? 'permission denied: nice try.' : 'huanxiang is not in the sudoers file. This incident will be reported.');
         break;
       case 'rm': case 'mkdir': case 'touch': case 'cp': case 'mv': case 'chmod': case 'chown': case 'ln':
+        ctx.ok = false;
         out.push(`${cmd}: ${zh ? '唯讀檔案系統' : 'read-only file system'}`);
         break;
       case 'vim': case 'nano': case 'emacs': case 'vi':
@@ -582,6 +589,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
     const out: string[] = [`${prompt()} ${trimmed}`];
     let current = cwd;
     let lastOk = true;
+    let cleared = false;
     const historyList = [...history, trimmed];
     for (const segment of splitTopLevel(trimmed, ['&&', '||', ';'])) {
       if (!segment.text.trim()) continue;
@@ -591,14 +599,15 @@ export default function Terminal({ locale }: { locale: Locale }) {
       let stdin: string[] | undefined;
       stages.forEach((stage, i) => {
         const stageOut: string[] = [];
-        const ctx = { stdin, historyList, ok: true };
+        const ctx: { stdin?: string[]; historyList: string[]; ok: boolean; piped?: boolean; clear?: boolean } = { stdin, historyList, ok: true, piped: i < stages.length - 1 };
         current = runSingle(stage, current, i === stages.length - 1 ? out : stageOut, ctx);
+        if (ctx.clear && i === stages.length - 1) { cleared = true; out.splice(0, out.length, `huanxiang@portal:${displayPath(current)}$ ${trimmed}`); }
         lastOk = ctx.ok;
         stdin = stageOut;
       });
     }
     setCwd(current);
-    setLines((prev) => [...prev, ...out].slice(-80));
+    setLines((prev) => [...(cleared ? [] : prev), ...out].slice(-80));
   }
 
   function complete() {
@@ -631,8 +640,8 @@ export default function Terminal({ locale }: { locale: Locale }) {
     <div className="interactive-terminal" onClick={() => inputRef.current?.focus()}>
       <div className="terminal-output" role="log" aria-live="polite" ref={outputRef}>
         {lines.map((line, i) => {
-          const promptMatch = line.match(/^(huanxiang@portal:[^$]*\$|\$)\s?(.*)$/);
-          const isError = /not found|denied|No such|Not a directory|read-only|唯讀|用法|usage:/.test(line);
+          const promptMatch = line.match(/^(huanxiang@portal:[^$]*\$)\s?(.*)$/);
+          const isError = /^(bash:|cat:|grep:|head:|tail:|ls:|cd:|rm:|mkdir:|touch:|cp:|mv:|chmod:|vim:|nano:|permission denied|.*is not in the sudoers|.*: No such file or directory$|.* not found$|用法：|usage:)/.test(line);
           if (promptMatch) {
             return (
               <div key={i} className="term-cmd">
@@ -700,7 +709,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
         />
       </form>
       {atField && (
-        <div className="at-field" aria-hidden="true" onClick={() => setAtField(false)}>
+        <div className="at-field" aria-hidden="true" onClick={() => { if (atTimerRef.current) clearTimeout(atTimerRef.current); setAtField(false); }}>
           <svg viewBox="0 0 200 200">
             {[92, 72, 52, 32].map((r, i) => (
               <polygon

@@ -396,7 +396,7 @@ a { color: var(--green); }
 .interactive-terminal form { border-top: 1px dashed var(--line-soft); margin-top: 10px; padding-top: 10px; }
 .interactive-terminal .sigil { color: var(--green); font-weight: 700; text-shadow: 0 0 6px var(--glow); }
 .interactive-terminal input { color: #f2fff0; font-weight: 700; }
-.at-field { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(20, 4, 0, 0.35); pointer-events: auto; }
+.at-field { position: fixed; inset: 0; z-index: 90; display: flex; align-items: center; justify-content: center; background: rgba(20, 4, 0, 0.35); pointer-events: none; }
 .at-field svg { width: min(78vmin, 560px); height: min(78vmin, 560px); filter: drop-shadow(0 0 18px rgba(255, 140, 0, 0.85)); }
 .at-ring { fill: rgba(255, 140, 0, 0.07); stroke: #ffa028; stroke-width: 1.6; transform-origin: center; animation: at-expand 2.6s ease-out both; }
 @keyframes at-expand {
@@ -406,7 +406,7 @@ a { color: var(--green); }
   78% { transform: scale(1); opacity: 0.95; }
   100% { transform: scale(1.12); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) { .at-ring { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .at-ring, .at-field { animation: none; } }
 .at-ring { transform-box: fill-box; transform-origin: center; }
 .at-field { animation: at-bg 2.6s ease-out both; }
 @keyframes at-bg { 0% { background: rgba(20,4,0,0); } 20% { background: rgba(20,4,0,0.42); } 80% { background: rgba(20,4,0,0.42); } 100% { background: rgba(20,4,0,0); } }
