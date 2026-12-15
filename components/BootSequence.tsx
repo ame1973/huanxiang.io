@@ -120,9 +120,9 @@ export default function BootSequence() {
       typeLines(BOOT_LINES, () => {
         setPhase('reveal');
         sessionStorage.setItem('portal-booted', '1');
-        later(() => setPhase('idle'), 650);
+        later(() => setPhase('idle'), 450);
       });
-    }, 900);
+    }, 550);
   }, [clearTimers, later, typeLines]);
 
   const playReboot = useCallback(() => {
@@ -130,8 +130,8 @@ export default function BootSequence() {
     setPhase('shutdown');
     typeLines(SHUTDOWN_LINES, () => {
       setPhase('collapse');
-      later(() => setPhase('off'), 520);
-      later(playBoot, 520 + 950);
+      later(() => setPhase('off'), 350);
+      later(playBoot, 350 + 600);
     });
   }, [clearTimers, later, playBoot, typeLines]);
 

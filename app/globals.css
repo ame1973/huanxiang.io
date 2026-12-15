@@ -290,7 +290,7 @@ body.crt::after { background: repeating-linear-gradient(0deg, rgba(0,0,0,0.10) 0
 .phase-collapse .crt-screen { animation: crt-collapse 0.52s ease-in both; }
 .phase-off { background: #000; }
 .phase-off .crt-screen { opacity: 0; }
-.phase-off::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #d8ffd2; box-shadow: 0 0 18px 6px rgba(216,255,210,0.5); animation: crt-dot-fade 0.95s ease-out both; }
+.phase-off::after { content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px; border-radius: 50%; background: #d8ffd2; box-shadow: 0 0 18px 6px rgba(216,255,210,0.5); animation: crt-dot-fade 0.6s ease-out both; }
 @keyframes crt-power-on {
   0% { transform: scaleY(0.004) scaleX(0.55); filter: brightness(6); opacity: 0; }
   18% { opacity: 1; }
@@ -510,13 +510,13 @@ html.boot-lock::-webkit-scrollbar, html.boot-lock body::-webkit-scrollbar { disp
   content: ''; position: absolute; left: 50%; top: 50%; width: 6px; height: 6px;
   margin: -3px; border-radius: 50%; background: #eaffea;
   box-shadow: 0 0 24px 8px rgba(216,255,210,0.65);
-  animation: crt-poweron-dot 0.9s ease-out both; pointer-events: none;
+  animation: crt-poweron-dot 0.55s ease-out both; pointer-events: none;
 }
 .phase-poweron::after {
   content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
   background: linear-gradient(90deg, transparent, #d8ffd2 18%, #ffffff 50%, #d8ffd2 82%, transparent);
   box-shadow: 0 0 22px 4px rgba(180,255,175,0.75);
-  transform-origin: center; animation: crt-poweron-line 0.9s ease-out both; pointer-events: none;
+  transform-origin: center; animation: crt-poweron-line 0.55s ease-out both; pointer-events: none;
 }
 @keyframes crt-poweron-dot {
   0% { opacity: 0; transform: scale(0.4); }
@@ -531,14 +531,14 @@ html.boot-lock::-webkit-scrollbar, html.boot-lock body::-webkit-scrollbar { disp
   84% { opacity: 0.55; transform: scaleY(14); }
   100% { opacity: 0; transform: scaleY(90); }
 }
-.phase-poweron .crt-screen { animation: crt-power-on 0.9s ease-out both; }
+.phase-poweron .crt-screen { animation: crt-power-on 0.55s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   .phase-poweron::before, .phase-poweron::after { animation: none !important; opacity: 0; }
 }
 
 /* Boot complete → site reveal: brightness flash, overlay dissolves */
-.phase-reveal { animation: boot-reveal 0.65s ease-out both; pointer-events: none; }
-.phase-reveal .crt-screen { animation: boot-reveal-screen 0.65s ease-out both; }
+.phase-reveal { animation: boot-reveal 0.45s ease-out both; pointer-events: none; }
+.phase-reveal .crt-screen { animation: boot-reveal-screen 0.45s ease-out both; }
 @keyframes boot-reveal {
   0% { opacity: 1; }
   22% { opacity: 1; }
@@ -559,7 +559,7 @@ html.boot-lock::-webkit-scrollbar, html.boot-lock body::-webkit-scrollbar { disp
   content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 2px;
   background: linear-gradient(90deg, transparent, #d8ffd2 18%, #ffffff 50%, #d8ffd2 82%, transparent);
   box-shadow: 0 0 22px 4px rgba(180,255,175,0.75);
-  transform-origin: center; animation: crt-collapse-line 0.52s ease-in both; pointer-events: none;
+  transform-origin: center; animation: crt-collapse-line 0.35s ease-in both; pointer-events: none;
 }
 @keyframes crt-collapse-line {
   0% { opacity: 0; transform: scaleX(1) scaleY(60); }
