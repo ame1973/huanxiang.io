@@ -1,9 +1,12 @@
 'use client';
 
+import SnakeGame from '@/components/games/SnakeGame';
+import TetrisGame from '@/components/games/TetrisGame';
+import { registry } from '@/lib/terminal/commands';
 import { useEffect, useRef, useState } from 'react';
 import { content, type Locale } from '@/lib/content';
 import {
-  COMMANDS, HOME, NYANCAT, TRAIN, bannerText, buildFs, displayPath, lookup, resolve,
+  BUILTINS, COMMANDS, HOME, NYANCAT, TRAIN, bannerText, buildFs, displayPath, lookup, resolve,
   splitTopLevel, tokenize, type Node,
 } from '@/lib/terminal-fs';
 
@@ -16,6 +19,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const [atField, setAtField] = useState(false);
   const [egg, setEgg] = useState<'sl' | 'nyancat' | null>(null);
   const yesRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const [game, setGame] = useState<'snake' | 'tetris' | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
@@ -92,12 +96,26 @@ export default function Terminal({ locale }: { locale: Locale }) {
       const node = nodeAt(cmd);
       if (!node) { ctx.ok = false; out.push(`bash: ${cmd}: No such file or directory`); }
       else if (node.type === 'exec' && !node.url) {
-        return runSingle(node.label, currentCwd, out);
+        // Forward arguments and context: ./bin/banner EVA, ./bin/yes hi,
+        // ./usr/bin/weather | grep temp must behave like the bare command.
+        const forwarded = [node.label, ...args.map((a) => JSON.stringify(a))].join(' ');
+        return runSingle(forwarded, currentCwd, out, ctx);
       } else if (node.type === 'exec') {
         out.push(`opening ${node.label} …`);
         window.open(node.url, '_blank', 'noopener');
       } else if (node.type === 'dir') { ctx.ok = false; out.push(`bash: ${cmd}: Is a directory`); }
       else { ctx.ok = false; out.push(`bash: ${cmd}: Permission denied`); }
+      return currentCwd;
+    }
+
+    const handler = registry[cmd];
+    if (handler) {
+      const ok = handler({
+        args, flags, zh, out,
+        appendLines: (ls) => setLines((prev) => [...prev, ...ls].slice(-80)),
+        launchGame: setGame,
+      });
+      if (!ok) ctx.ok = false;
       return currentCwd;
     }
 
@@ -114,6 +132,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
           '  open <name>         ./visit  ./github   (in a product dir)',
           '  lang zh|en          reboot           contact',
           '  cd -                cat README.md | grep Go',
+          zh ? '  ls /bin             ← 彩蛋住喺呢度' : '  ls /bin             ← easter eggs live here',
           zh ? '提示：Tab 補全，↑↓ 翻歷史，Ctrl+L 清屏，支援 | ; && ||' : 'tips: Tab completes, ↑↓ history, Ctrl+L clears; | ; && || work',
         );
         break;
@@ -197,7 +216,8 @@ export default function Terminal({ locale }: { locale: Locale }) {
         out.push(displayPath(base));
         const walk = (n: Node, prefix: string) => {
           if (n.type !== 'dir') return;
-          const names = Object.keys(n.children).sort();
+          // Like real tree: dotfiles stay hidden unless -a.
+          const names = Object.keys(n.children).filter((name) => flags.includes('a') || !name.startsWith('.')).sort();
           names.forEach((name, i) => {
             const last = i === names.length - 1;
             const child = n.children[name];
@@ -331,7 +351,8 @@ export default function Terminal({ locale }: { locale: Locale }) {
         break;
       case 'which':
       case 'type':
-        if (args[0] && COMMANDS.includes(args[0])) out.push(`/usr/bin/${args[0]}`);
+        if (args[0] && BUILTINS.includes(args[0])) out.push(cmd === 'type' ? `${args[0]} is a shell builtin` : `${args[0]}: shell built-in command`);
+        else if (args[0] && COMMANDS.includes(args[0])) out.push(`/usr/bin/${args[0]}`);
         else { ctx.ok = false; out.push(`${args[0] ?? ''} not found`); }
         break;
       case 'open':
@@ -419,16 +440,21 @@ export default function Terminal({ locale }: { locale: Locale }) {
       }
       case 'banner':
       case 'figlet': {
-        const text = (args.join(' ') || 'HUANXIANG').toUpperCase().slice(0, 8);
+        const text = (args.join(' ') || 'HUANXIANG').toUpperCase();
         out.push(...bannerText(text));
         break;
       }
       case 'yes': {
         const word = args.join(' ') || 'y';
         if (yesRef.current) clearInterval(yesRef.current);
-        yesRef.current = setInterval(() => {
-          setLines((prev) => [...prev, word].slice(-80));
-        }, 120);
+        if (ctx.piped) {
+          // yes | head -n 3: finite output for the pipe, no interval.
+          for (let i = 0; i < 80; i++) out.push(word);
+        } else {
+          yesRef.current = setInterval(() => {
+            setLines((prev) => [...prev, word].slice(-80));
+          }, 120);
+        }
         break;
       }
       case 'telnet': {
@@ -514,6 +540,8 @@ export default function Terminal({ locale }: { locale: Locale }) {
   function run(raw: string) {
     const trimmed = raw.trim();
     if (!trimmed) return;
+    // A new command ends a running `yes` flood instead of interleaving.
+    if (yesRef.current) { clearInterval(yesRef.current); yesRef.current = null; }
     setHistory((prev) => [...prev, trimmed]);
     setHistIdx(-1);
     const out: string[] = [`${prompt()} ${trimmed}`];
@@ -585,8 +613,13 @@ export default function Terminal({ locale }: { locale: Locale }) {
               </div>
             );
           }
+          const isBanner = line.includes('█') || line.includes('░');
           return (
-            <div key={i} className={isError ? 'term-err' : 'term-out'}>
+            <div
+              key={i}
+              className={isError ? 'term-err' : isBanner ? 'term-out term-banner' : 'term-out'}
+              style={isBanner ? { fontSize: `min(var(--fs-sm), ${(150 / Math.max(line.length, 1)).toFixed(2)}vw)` } : undefined}
+            >
               {line || ' '}
             </div>
           );
@@ -644,6 +677,8 @@ export default function Terminal({ locale }: { locale: Locale }) {
           placeholder="help"
         />
       </form>
+      {game === 'snake' && <SnakeGame onClose={() => setGame(null)} />}
+      {game === 'tetris' && <TetrisGame onClose={() => setGame(null)} />}
       {egg && (
         <div className={`egg-run egg-${egg}`} aria-hidden="true">
           <pre>{egg === 'sl' ? TRAIN : NYANCAT}</pre>

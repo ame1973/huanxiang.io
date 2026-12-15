@@ -22,6 +22,8 @@ components/
   CopyEmail.tsx    Copy-email button
   RebootButton.tsx Dispatches `portal-reboot`
 lib/
+  terminal/
+    commands.ts    Command registry — extension point for new commands
   content.ts       All copy for both locales + product data. Single source
                    for tagline/intro; terminal and metadata read from here
                    where practical.
@@ -41,9 +43,12 @@ scripts/
 - **New product**: add to `content.products` (both locales) — the terminal
   filesystem, cards and activity log pick it up from there. In-development
   products go in `content.inDevProjects`.
-- **New terminal command**: add a `case` in `Terminal.tsx`, register the name
-  in `COMMANDS` (`lib/terminal-fs.ts`) for Tab completion, and if it is an
-  easter egg also add it to `/bin` in `buildFs` so it is discoverable.
+- **New terminal command**: write a handler in `lib/terminal/commands.ts`
+  and add it to `registry`; register the name in `COMMANDS`
+  (`lib/terminal-fs.ts`) for Tab completion. The filesystem mirrors Linux:
+  `/bin` holds core commands only, `/usr/bin` normal commands, `/usr/games`
+  easter eggs (add eggs to `EGG_COMMANDS`). Legacy commands still live in
+  the `Terminal.tsx` switch and migrate to the registry opportunistically.
 - **Styles**: use the design tokens (`--fs-*`, `--control-h`, theme colour
   variables). Theme colours must go through variables so green/amber/cyan
   stay consistent. Append new rules at the end of `globals.css`.

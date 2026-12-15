@@ -426,3 +426,7 @@ a { color: var(--green); }
 .boot-lines { text-align: left; }
 @media (max-width: 640px) { .boot-overlay { padding: 4vh 5vw; } }
 .egg-run pre { animation-duration: 4.2s; }
+.term-banner { white-space: pre; overflow-wrap: normal; line-height: 1.15; }
+.game-overlay { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; background: rgba(2,3,2,0.88); }
+.game-overlay canvas { border: 2px solid var(--line); max-width: 94vw; max-height: 88vh; }
+.game-close { position: absolute; top: 18px; right: 18px; background: transparent; border: 1px solid var(--line); color: var(--green); font: inherit; padding: 6px 12px; cursor: pointer; }

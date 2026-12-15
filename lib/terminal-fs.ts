@@ -90,7 +90,9 @@ export function buildFs(locale: Locale): Node {
       bin: {
         type: 'dir',
         children: Object.fromEntries(
-          ['ls', 'cd', 'cat', 'echo', 'pwd', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'eva', 'reboot', '42', 'weather', 'banner', 'yes', 'telnet'].map((name) => [
+          // Core commands + every easter egg. Shell builtins (cd, help,
+          // history, exit, logout) have no file, as in a real Linux.
+          ['ls', 'cat', 'echo', 'pwd', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'brew', 'eva', 'reboot', '42', 'weather', 'banner', 'figlet', 'yes', 'telnet', 'ssh'].map((name) => [
             name,
             { type: 'exec', url: '', label: name } as Node,
           ]),
@@ -102,7 +104,7 @@ export function buildFs(locale: Locale): Node {
           bin: {
             type: 'dir',
             children: Object.fromEntries(
-              COMMANDS.map((name) => [name, { type: 'exec', url: '', label: name } as Node]),
+              COMMANDS.filter((name) => !BUILTINS.includes(name)).map((name) => [name, { type: 'exec', url: '', label: name } as Node]),
             ),
           },
         },
@@ -197,31 +199,48 @@ export const GLYPHS: Record<string, string[]> = {
   '6': [' ### ', '#    ', '#### ', '#   #', ' ### '], '7': ['#####', '    #', '   # ', '  #  ', '  #  '],
   '8': [' ### ', '#   #', ' ### ', '#   #', ' ### '], '9': [' ### ', '#   #', ' ####', '    #', ' ### '],
   ' ': ['     ', '     ', '     ', '     ', '     '], '!': ['  #  ', '  #  ', '  #  ', '     ', '  #  '],
+  '-': ['     ', '     ', '#####', '     ', '     '], '.': ['     ', '     ', '     ', '     ', '  #  '],
+  '_': ['     ', '     ', '     ', '     ', '#####'],
 };
 
 export function bannerText(text: string): string[] {
-  const rows = [0, 1, 2, 3, 4].map((row) =>
-    text
-      .split('')
-      .map((ch) =>
-        (GLYPHS[ch] ?? GLYPHS[' '])[row]
-          .split('')
-          .map((c) => (c === '#' ? '██' : '  '))
-          .join(''),
-      )
-      .join(' '),
-  );
-  const shadow = rows[4].replace(/█/g, '░').replace(/ {2}/g, '░░');
-  return [...rows, ' ' + shadow];
+  // Wrap long text into blocks of 8 glyphs instead of truncating it.
+  const out: string[] = [];
+  for (let start = 0; start < text.length; start += 8) {
+    const chunk = text.slice(start, start + 8);
+    const rows = [0, 1, 2, 3, 4].map((row) =>
+      chunk
+        .split('')
+        .map((ch) =>
+          (GLYPHS[ch] ?? GLYPHS[' '])[row]
+            .split('')
+            .map((c) => (c === '#' ? '██' : '  '))
+            .join(''),
+        )
+        .join(' '),
+    );
+    const shadow = rows[4].replace(/█/g, '░').replace(/ {2}/g, '░░');
+    if (out.length) out.push('');
+    out.push(...rows, ' ' + shadow);
+  }
+  return out;
 }
+
+export const EGG_COMMANDS = [
+  'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'eva', '42', 'banner', 'yes',
+  'telnet', 'snake', 'tetris',
+];
 
 export const COMMANDS = [
   'help', 'man', 'ls', 'cd', 'pwd', 'cat', 'head', 'tail', 'tree', 'find', 'grep',
   'wc', 'file', 'stat', 'du', 'df', 'echo', 'whoami', 'hostname', 'uname', 'date',
   'uptime', 'id', 'env', 'printenv', 'history', 'clear', 'open', 'xdg-open', 'which',
-  'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit', 'eva', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'theme', '42', 'weather', 'banner', 'yes', 'telnet',
-  'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'vim', 'nano', 'top', 'ping', 'curl', 'ssh',
+  'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit', 'logout', 'eva', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'brew', 'theme', '42', 'weather', 'banner', 'figlet', 'yes', 'telnet',
+  'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'chown', 'ln', 'vim', 'vi', 'nano', 'emacs', 'top', 'htop', 'ping', 'curl', 'wget', 'ssh',
 ];
+
+/** Shell builtins: no file in /bin or /usr/bin, as in a real Linux. */
+export const BUILTINS = ['help', 'cd', 'history', 'exit', 'logout'];
 
 export function tokenize(input: string): string[] {
   const tokens: string[] = [];
