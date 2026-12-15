@@ -500,3 +500,4 @@ body.crt { text-shadow: 0.6px 0 rgba(255,70,70,0.28), -0.6px 0 rgba(70,180,255,0
 }
 .boot-overlay .ascii { font-size: clamp(6px, 1.55vw, 15px); }
 .boot-overlay .ascii { font-size: clamp(5px, 1.35vw, 14px); }
+.term-banner { line-height: 1.02; white-space: pre; letter-spacing: 0; }

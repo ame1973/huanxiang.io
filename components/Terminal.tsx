@@ -263,14 +263,14 @@ export default function Terminal({ locale }: { locale: Locale }) {
               </div>
             );
           }
-          const isBanner = line.includes('█') || line.includes('░');
+          const isBanner = line.startsWith('\u0001');
           return (
             <div
               key={i}
               className={isError ? 'term-err' : isBanner ? 'term-out term-banner' : 'term-out'}
               style={isBanner ? { fontSize: `min(var(--fs-sm), ${(150 / Math.max(line.length, 1)).toFixed(2)}vw)` } : undefined}
             >
-              {line || ' '}
+              {(isBanner ? line.slice(1) : line) || ' '}
             </div>
           );
         })}

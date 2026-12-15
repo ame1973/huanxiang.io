@@ -103,7 +103,7 @@ const weather: CommandHandler = (ctx) => {
 
 const banner: CommandHandler = (ctx) => {
   const text = ctx.args.join(' ') || 'HuanXiang';
-  ctx.out.push(...bannerText(text));
+  ctx.out.push(...bannerText(text).map((l) => '\u0001' + l));
   return true;
 };
 
