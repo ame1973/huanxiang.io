@@ -419,7 +419,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
       }
       case 'banner':
       case 'figlet': {
-        const text = (args.join(' ') || 'HUANXIANG').toUpperCase().slice(0, 12);
+        const text = (args.join(' ') || 'HUANXIANG').toUpperCase().slice(0, 8);
         out.push(...bannerText(text));
         break;
       }

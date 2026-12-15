@@ -90,11 +90,22 @@ export function buildFs(locale: Locale): Node {
       bin: {
         type: 'dir',
         children: Object.fromEntries(
-          ['sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'eva', 'reboot'].map((name) => [
+          ['ls', 'cd', 'cat', 'echo', 'pwd', 'sl', 'cmatrix', 'nyancat', 'hack', 'coffee', 'eva', 'reboot', '42', 'weather', 'banner', 'yes', 'telnet'].map((name) => [
             name,
             { type: 'exec', url: '', label: name } as Node,
           ]),
         ),
+      },
+      usr: {
+        type: 'dir',
+        children: {
+          bin: {
+            type: 'dir',
+            children: Object.fromEntries(
+              COMMANDS.map((name) => [name, { type: 'exec', url: '', label: name } as Node]),
+            ),
+          },
+        },
       },
       etc: {
         type: 'dir',
@@ -189,9 +200,19 @@ export const GLYPHS: Record<string, string[]> = {
 };
 
 export function bannerText(text: string): string[] {
-  return [0, 1, 2, 3, 4].map((row) =>
-    text.split('').map((ch) => (GLYPHS[ch] ?? GLYPHS[' '])[row]).join(' '),
+  const rows = [0, 1, 2, 3, 4].map((row) =>
+    text
+      .split('')
+      .map((ch) =>
+        (GLYPHS[ch] ?? GLYPHS[' '])[row]
+          .split('')
+          .map((c) => (c === '#' ? '██' : '  '))
+          .join(''),
+      )
+      .join(' '),
   );
+  const shadow = rows[4].replace(/█/g, '░').replace(/ {2}/g, '░░');
+  return [...rows, ' ' + shadow];
 }
 
 export const COMMANDS = [
