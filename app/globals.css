@@ -444,3 +444,4 @@ a { color: var(--green); }
 .interactive-terminal input[readonly] { cursor: wait; }
 .egg-run { animation: egg-strip 4.2s linear both; }
 @keyframes egg-strip { 0%, 92% { opacity: 1; } 100% { opacity: 0; visibility: hidden; } }
+.boot-overlay { cursor: default; }

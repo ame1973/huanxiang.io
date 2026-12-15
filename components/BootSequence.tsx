@@ -127,12 +127,6 @@ export default function BootSequence() {
     });
   }, [clearTimers, later, playBoot, typeLines]);
 
-  const skip = useCallback(() => {
-    clearTimers();
-    setPhase('idle');
-    sessionStorage.setItem('portal-booted', '1');
-  }, [clearTimers]);
-
   // Boot once per session on first load; reduced motion skips it.
   useEffect(() => {
     if (sessionStorage.getItem('portal-booted')) return;
@@ -153,13 +147,6 @@ export default function BootSequence() {
       window.removeEventListener('portal-matrix', onMatrix);
     };
   }, [playReboot]);
-
-  // Any key skips the sequence.
-  useEffect(() => {
-    if (phase === 'idle') return;
-    window.addEventListener('keydown', skip, { once: true });
-    return () => window.removeEventListener('keydown', skip);
-  }, [phase, skip]);
 
   // Konami code → matrix rain.
   useEffect(() => {
@@ -214,7 +201,6 @@ export default function BootSequence() {
         <div
           className={`boot-overlay phase-${phase}`}
           role="presentation"
-          onClick={skip}
         >
           <div className="crt-screen">
             {(phase === 'boot' || phase === 'poweron') && (
