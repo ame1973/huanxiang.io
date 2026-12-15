@@ -332,7 +332,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
       {game === 'tetris' && <TetrisGame onClose={closeGame} options={gameOptions} zh={zh} />}
       {game === '2048' && <Game2048 onClose={closeGame} options={gameOptions} zh={zh} />}
       {egg && (
-        <div className={`egg-run egg-${egg}`} aria-hidden="true">
+        <div className={`egg-run egg-${egg}`} aria-hidden="true" onAnimationEnd={() => setEgg(null)}>
           <pre>{egg === 'sl' ? TRAIN : NYANCAT}</pre>
         </div>
       )}
