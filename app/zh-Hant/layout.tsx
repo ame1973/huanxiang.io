@@ -7,10 +7,10 @@ import '../globals.css';
 
 export const metadata: Metadata = {
   ...baseMetadata,
-  description: '自架軟件，長久運行。Nexa Home 與 EVA 檔案。',
+  description: '不追風口，只做長久有用的東西。Nexa Home 與 EVA 檔案。',
   openGraph: {
     title: 'HuanXiang / Jimmy',
-    description: '自架軟件，長久運行。Nexa Home 與 EVA 檔案。',
+    description: '不追風口，只做長久有用的東西。Nexa Home 與 EVA 檔案。',
     url: 'https://huanxiang.io/zh-Hant/',
     siteName: 'huanxiang.io',
     type: 'website',
