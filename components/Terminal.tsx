@@ -25,6 +25,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const [gameOptions, setGameOptions] = useState<Record<string, string>>({});
   const closeGame = useCallback(() => setGame(null), []);
   const pendingRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const lastScheduleRef = useRef(0);
   const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
@@ -146,11 +147,16 @@ export default function Terminal({ locale }: { locale: Locale }) {
       launchGame: (g, options) => { setGameOptions(options ?? {}); setGame(g); },
       schedule: (fn, ms) => {
         setBusy(true);
+        // Non-uniform pacing: jitter each line, keep order, occasional stall.
+        const now = Date.now();
+        const jitter = ms * (Math.random() * 0.7 - 0.25) + (Math.random() < 0.12 ? 500 + Math.random() * 900 : 0);
+        const at = Math.max(now + Math.max(30, ms + jitter), lastScheduleRef.current + 90);
+        lastScheduleRef.current = at;
         const timer = setTimeout(() => {
           pendingRef.current = pendingRef.current.filter((t) => t !== timer);
           if (!pendingRef.current.length && !yesRef.current) setBusy(false);
           fn();
-        }, ms);
+        }, at - now);
         pendingRef.current.push(timer);
       },
       startYes: (word) => {

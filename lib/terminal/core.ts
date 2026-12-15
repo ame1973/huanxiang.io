@@ -1,7 +1,6 @@
 import type { CommandHandler } from './types';
 import { BUILTINS, COMMANDS, HOME, bannerText, displayPath, lookup, resolve, type Node } from '@/lib/terminal-fs';
 import { content } from '@/lib/content';
-import { gameHelp, type GameName } from './game-help';
 import { manPage } from './man';
 
 const help: CommandHandler = (ctx) => {

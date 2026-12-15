@@ -5,6 +5,7 @@ import { content } from '@/lib/content';
 const sl: CommandHandler = (ctx) => {
   ctx.out.push(ctx.zh ? '你係咪想打 ls？火車嚟喇。' : 'you meant ls. here comes the train.');
   ctx.setEgg('sl');
+  setTimeout(() => ctx.setEgg(null), 4200);
   return true;
 };
 
@@ -17,6 +18,7 @@ const cmatrix: CommandHandler = (ctx) => {
 const nyancat: CommandHandler = (ctx) => {
   ctx.out.push('nyan nyan nyan…');
   ctx.setEgg('nyancat');
+  setTimeout(() => ctx.setEgg(null), 4200);
   return true;
 };
 

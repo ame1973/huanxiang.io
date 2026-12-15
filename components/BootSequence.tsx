@@ -79,15 +79,22 @@ export default function BootSequence() {
         if (charIdx < line.length) {
           charIdx += 1;
           setPartial(line.slice(0, charIdx));
-          // Slight human/serial jitter; dots in progress lines tick faster.
+          // Bursty serial output: fast runs, stalls, pauses at punctuation.
           const ch = line[charIdx - 1];
-          later(step, ch === '.' ? CHAR_MS * 0.55 : CHAR_MS + Math.random() * 14);
+          const roll = Math.random();
+          let delay: number;
+          if (ch === '.') delay = 2 + Math.random() * 6;
+          else if (' :/[]()'.includes(ch)) delay = 25 + Math.random() * 90;
+          else if (roll < 0.06) delay = 140 + Math.random() * 320; // stall
+          else if (roll < 0.55) delay = 1 + Math.random() * 5; // burst
+          else delay = CHAR_MS + Math.random() * 22;
+          later(step, delay);
         } else {
           setDoneLines((prev) => [...prev, line]);
           setPartial('');
           lineIdx += 1;
           charIdx = 0;
-          if (lineIdx < lines.length) later(step, LINE_PAUSE_MS);
+          if (lineIdx < lines.length) later(step, Math.random() < 0.18 ? 420 + Math.random() * 700 : 40 + Math.random() * LINE_PAUSE_MS);
           else later(onDone, 650);
         }
       };
