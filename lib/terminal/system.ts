@@ -146,9 +146,10 @@ const open: CommandHandler = (ctx) => {
   const name = (ctx.args[0] ?? '').toLowerCase();
   const p = name ? content[ctx.locale].products.find((x) => x.id.startsWith(name) || x.name.toLowerCase().includes(name)) : undefined;
   const dev = name ? content[ctx.locale].inDevProjects.find((x) => x.dir.includes(name)) : undefined;
-  if (p) { ctx.out.push(`opening ${p.site.replace('https://', '')} …`); window.open(p.site, '_blank', 'noopener'); }
+  if (name === 'blog') { ctx.out.push('opening blog.huanxiang.io …'); window.open('https://blog.huanxiang.io', '_blank', 'noopener'); }
+  else if (p) { ctx.out.push(`opening ${p.site.replace('https://', '')} …`); window.open(p.site, '_blank', 'noopener'); }
   else if (dev) { ctx.out.push('opening github.com …'); window.open(dev.repo, '_blank', 'noopener'); }
-  else { ctx.ok = false; ctx.out.push(ctx.zh ? '用法：open nexa | open eva' : 'usage: open nexa | open eva'); }
+  else { ctx.ok = false; ctx.out.push(ctx.zh ? '用法：open nexa | open eva | open blog' : 'usage: open nexa | open eva | open blog'); }
   return true;
 };
 
