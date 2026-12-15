@@ -146,9 +146,9 @@ export const content = {
       {
         id: 'eva-archive',
         dir: './eva-archive',
-        name: 'EVA Archive',
+        name: 'EVA 檔案',
         status: '多語言 · 非官方',
-        summary: '非官方 Evangelion 資料站。',
+        summary: '非官方 Evangelion 檔案。',
         description: '劇情、人物、圖鑑、名場面與最新消息，以多種語言整理；消息來源盡可能追溯至第一方公布核實。',
         features: [
           '劇情與人物指南，附人物關係圖',
@@ -161,7 +161,7 @@ export const content = {
         repo: 'https://github.com/ame1973/eva-archive',
         repoSlug: 'ame1973/eva-archive',
         image: '/images/eva-archive-logo.png',
-        imageAlt: 'EVA Archive logo',
+        imageAlt: 'EVA 檔案 logo',
         imageFit: 'contain',
         terminal: ['$ open eva.huanxiang.io', '✓ story · characters · codex', '✓ latest news · multilingual'],
       },
