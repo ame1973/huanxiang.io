@@ -8,8 +8,6 @@ export const content = {
     name: 'HuanXiang',
     aka: 'Jimmy',
     tagline: 'Self-hosted software, built to last.',
-    intro:
-      'A collection of the products I design, build and maintain — self-hosted tools and multilingual archives, built to stay useful for years.',
     productsCmd: 'ls ~/products',
     productsTitle: 'Products',
     visit: 'Visit site',
@@ -87,7 +85,6 @@ export const content = {
     name: 'HuanXiang',
     aka: 'Jimmy',
     tagline: '自架軟件，長久運行。',
-    intro: '呢度匯集我設計、開發同維護嘅產品——自架工具與多語言資料站，全部以長期穩定可用為目標。',
     productsCmd: 'ls ~/products',
     productsTitle: '產品',
     visit: '前往網站',

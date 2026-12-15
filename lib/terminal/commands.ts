@@ -43,19 +43,40 @@ export const registry: Record<string, CommandHandler> = {
   ...systemCommands,
   ...eggsCommands,
   cal,
-  snake: (ctx) => {
-    ctx.out.push(ctx.zh ? '貪食蛇啟動。方向鍵移動，Esc 退出。' : 'snake. arrow keys to move, Esc to quit.');
-    ctx.launchGame('snake');
-    return true;
-  },
-  '2048': (ctx) => {
-    ctx.out.push(ctx.zh ? '2048 啟動。方向鍵／WASD 合併數字，Esc 退出。' : '2048. arrow keys / WASD to merge, Esc to quit.');
-    ctx.launchGame('2048');
-    return true;
-  },
-  tetris: (ctx) => {
-    ctx.out.push(ctx.zh ? '俄羅斯方塊啟動。←→ 移動，↑ 旋轉，↓ 加速，Esc 退出。' : 'tetris. ←→ move, ↑ rotate, ↓ drop, Esc to quit.');
-    ctx.launchGame('tetris');
-    return true;
-  },
+  snake: gameCommand('snake'),
+  tetris: gameCommand('tetris'),
+  '2048': gameCommand('2048'),
 };
+
+function gameCommand(game: 'snake' | 'tetris' | '2048'): CommandHandler {
+  return (ctx) => {
+    const help = {
+      snake: [
+        'usage: snake [--speed <ms>]',
+        '  --speed <ms>   tick interval, 40-300 (default 130, lower = faster)',
+        ctx.zh ? '  方向鍵移動，R 重開，Esc 退出' : '  arrow keys to move, R restart, Esc quit',
+      ],
+      tetris: [
+        'usage: tetris [--level <1-15>]',
+        '  --level <n>    starting level (default 1)',
+        ctx.zh ? '  ←→ 移動，↑ 旋轉，↓ 加速，空白硬降，R 重開，Esc 退出' : '  ←→ move, ↑ rotate, ↓ soft drop, space hard drop, R restart, Esc quit',
+      ],
+      '2048': [
+        'usage: 2048',
+        ctx.zh ? '  方向鍵／WASD／滑動合併數字，Esc 退出' : '  arrow keys / WASD / swipe to merge, Esc quit',
+      ],
+    }[game];
+    if (ctx.args.includes('--help') || ctx.args.includes('-h')) {
+      ctx.out.push(...help);
+      return true;
+    }
+    const options: Record<string, string> = {};
+    for (let i = 0; i < ctx.args.length; i += 1) {
+      const m = ctx.args[i].match(/^--(\w+)(?:=(.+))?$/);
+      if (m) options[m[1]] = m[2] ?? ctx.args[i + 1] ?? '';
+    }
+    ctx.out.push(ctx.zh ? `${game} 啟動。--help 睇選項，Esc 退出。` : `${game}. --help for options, Esc to quit.`);
+    ctx.launchGame(game, options);
+    return true;
+  };
+}

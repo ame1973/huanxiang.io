@@ -143,7 +143,7 @@ const curl: CommandHandler = (ctx) => {
 const ssh: CommandHandler = (ctx) => {
   if ((ctx.args[0] ?? '').includes('eva')) {
     const steps = ['ssh: connect to host eva.huanxiang.io port 22…', 'Permission denied (publickey).', ctx.zh ? 'MAGI 系統拒絕存取。' : 'MAGI system denies access.'];
-    steps.forEach((line, i) => setTimeout(() => ctx.appendLines([line]), 500 * (i + 1)));
+    steps.forEach((line, i) => ctx.schedule(() => ctx.appendLines([line]), 500 * (i + 1)));
   } else ctx.out.push(ctx.zh ? '你已經喺入面喇。' : 'you are already inside.');
   return true;
 };

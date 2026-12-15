@@ -36,7 +36,7 @@ const hack: CommandHandler = (ctx) => {
   ];
   ctx.out.push('initialising hack sequence…');
   steps.forEach((line, i) => {
-  setTimeout(() => ctx.appendLines([line]), 550 * (i + 1));
+  ctx.schedule(() => ctx.appendLines([line]), 550 * (i + 1));
   });
   return true;
 };
@@ -102,7 +102,7 @@ const yes: CommandHandler = (ctx) => {
 const telnet: CommandHandler = (ctx) => {
   const host = ctx.args[0] ?? 'eva.huanxiang.io';
   const steps = [`Trying ${host}…`, `Connected to ${host}.`, "Escape character is '^]'.", ctx.zh ? '對方冇回應。AT Field 擋住咗。' : 'no response. blocked by AT Field.', 'Connection closed by foreign host.'];
-  steps.forEach((line, i) => setTimeout(() => ctx.appendLines([line]), 500 * (i + 1)));
+  steps.forEach((line, i) => ctx.schedule(() => ctx.appendLines([line]), 500 * (i + 1)));
   return true;
 };
 

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef } from 'react';
 
-export default function SnakeGame({ onClose }: { onClose: () => void }) {
+export default function SnakeGame({ onClose, options, zh }: { onClose: () => void; options?: Record<string, string>; zh?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -88,12 +88,13 @@ export default function SnakeGame({ onClose }: { onClose: () => void }) {
     };
     window.addEventListener('keydown', onKey, true);
     draw();
-    const timer = setInterval(tick, 130);
+    const speed = Math.min(300, Math.max(40, Number(options?.speed) || 130));
+    const timer = setInterval(tick, speed);
     return () => {
       clearInterval(timer);
       window.removeEventListener('keydown', onKey, true);
     };
-  }, [onClose]);
+  }, [onClose, options]);
 
   return (
     <div className="game-overlay" role="dialog" aria-label="Snake">

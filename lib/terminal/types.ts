@@ -30,7 +30,9 @@ export interface CommandContext {
   noSuch: (path: string) => void;
   appendLines: (lines: string[]) => void;
   setEgg: (egg: 'sl' | 'nyancat' | null) => void;
-  launchGame: (game: 'snake' | 'tetris' | '2048') => void;
+  launchGame: (game: 'snake' | 'tetris' | '2048', options?: Record<string, string>) => void;
+  /** Schedule async output; terminal stays busy until it fires or Ctrl+C. */
+  schedule: (fn: () => void, ms: number) => void;
   startYes: (word: string) => void;
   showAtField: () => void;
 }

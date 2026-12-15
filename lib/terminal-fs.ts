@@ -63,7 +63,7 @@ export function buildFs(locale: Locale): Node {
             children: {
               'about.md': {
                 type: 'file',
-                body: `# HuanXiang / Jimmy\n\n${t.tagline}\n\n${t.intro}`,
+                body: `# HuanXiang / Jimmy\n\n${t.tagline}`,
               },
               '.secret': {
                 type: 'file',

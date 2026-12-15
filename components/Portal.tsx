@@ -80,7 +80,6 @@ export default async function Portal({ locale }: { locale: Locale }) {
                   <p className="tagline">{t.tagline}</p>
                 </div>
               </div>
-              <p className="intro">{t.intro}</p>
               <Terminal locale={locale} />
             </div>
           </div>

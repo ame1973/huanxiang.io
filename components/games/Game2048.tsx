@@ -37,7 +37,7 @@ const COLOURS: Record<number, string> = {
   1024: '#ff6b6b', 2048: '#ff3d3d',
 };
 
-export default function Game2048({ onClose }: { onClose: () => void }) {
+export default function Game2048({ onClose, options, zh }: { onClose: () => void; options?: Record<string, string>; zh?: boolean }) {
   const [board, setBoard] = useState<Board>(() => spawn(spawn(empty())));
   const [score, setScore] = useState(0);
   const [over, setOver] = useState(false);
@@ -115,8 +115,8 @@ export default function Game2048({ onClose }: { onClose: () => void }) {
       <div className="g2048">
         <div className="g2048-head">
           <span>2048</span>
-          <span>score {score}</span>
-          <button type="button" onClick={restart}>restart</button>
+          <span>{zh ? '分數' : 'score'} {score}</span>
+          <button type="button" onClick={restart}>{zh ? '重新開始' : 'restart'}</button>
         </div>
         <div className="g2048-grid">
           {board.flatMap((row, y) => row.map((v, x) => (
@@ -130,9 +130,9 @@ export default function Game2048({ onClose }: { onClose: () => void }) {
           )))}
         </div>
         {(over || won) && (
-          <p className="g2048-status">{won ? '2048! 你贏咗。' : 'GAME OVER'} <button type="button" onClick={restart}>再嚟</button></p>
+          <p className="g2048-status">{won ? (zh ? '2048！你贏咗。' : '2048! You win.') : (zh ? '遊戲結束' : 'GAME OVER')} <button type="button" onClick={restart}>{zh ? '再嚟' : 'again'}</button></p>
         )}
-        <p className="g2048-hint">方向鍵／WASD／滑動，Esc 退出</p>
+        <p className="g2048-hint">{zh ? '方向鍵／WASD／滑動，Esc 退出' : 'Arrow keys / WASD / swipe, Esc to quit'}</p>
       </div>
       <button type="button" className="game-close" onClick={onClose}>esc ✕</button>
     </div>

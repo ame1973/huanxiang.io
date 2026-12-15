@@ -13,7 +13,7 @@ const SHAPES: number[][][] = [
 ];
 const COLOURS = ['#4dd8ff', '#ffd93d', '#b983ff', '#6bcb77', '#ff6b6b', '#ffa028', '#8dff8a'];
 
-export default function TetrisGame({ onClose }: { onClose: () => void }) {
+export default function TetrisGame({ onClose, options, zh }: { onClose: () => void; options?: Record<string, string>; zh?: boolean }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -30,7 +30,7 @@ export default function TetrisGame({ onClose }: { onClose: () => void }) {
     let nextPiece = spawn();
     let piece = spawn();
     let score = 0;
-    let lines = 0;
+    let lines = (Math.min(15, Math.max(1, Number(options?.level) || 1)) - 1) * 10;
     let alive = true;
 
     function spawn() {
@@ -137,7 +137,7 @@ export default function TetrisGame({ onClose }: { onClose: () => void }) {
       clearTimeout(timer);
       window.removeEventListener('keydown', onKey, true);
     };
-  }, [onClose]);
+  }, [onClose, options]);
 
   return (
     <div className="game-overlay" role="dialog" aria-label="Tetris">

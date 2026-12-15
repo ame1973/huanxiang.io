@@ -4,7 +4,7 @@ import SnakeGame from '@/components/games/SnakeGame';
 import TetrisGame from '@/components/games/TetrisGame';
 import Game2048 from '@/components/games/Game2048';
 import { registry } from '@/lib/terminal/commands';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { content, type Locale } from '@/lib/content';
 import {
   BUILTINS, COMMANDS, HOME, NYANCAT, TRAIN, bannerText, buildFs, displayPath, lookup, resolve,
@@ -21,6 +21,10 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const [egg, setEgg] = useState<'sl' | 'nyancat' | null>(null);
   const yesRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [game, setGame] = useState<'snake' | 'tetris' | '2048' | null>(null);
+  const [gameOptions, setGameOptions] = useState<Record<string, string>>({});
+  const closeGame = useCallback(() => setGame(null), []);
+  const pendingRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+  const [busy, setBusy] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const outputRef = useRef<HTMLDivElement>(null);
   const startedRef = useRef(false);
@@ -129,9 +133,20 @@ export default function Terminal({ locale }: { locale: Locale }) {
       set prevCwd(v: string) { prevCwdRef.current = v; },
       nodeAt, noSuch,
       appendLines: (ls) => setLines((prev) => [...prev, ...ls].slice(-80)),
-      setEgg, launchGame: setGame,
+      setEgg,
+      launchGame: (g, options) => { setGameOptions(options ?? {}); setGame(g); },
+      schedule: (fn, ms) => {
+        setBusy(true);
+        const timer = setTimeout(() => {
+          pendingRef.current = pendingRef.current.filter((t) => t !== timer);
+          if (!pendingRef.current.length && !yesRef.current) setBusy(false);
+          fn();
+        }, ms);
+        pendingRef.current.push(timer);
+      },
       startYes: (word) => {
         if (yesRef.current) clearInterval(yesRef.current);
+        setBusy(true);
         yesRef.current = setInterval(() => {
           setLines((prev) => [...prev, word].slice(-80));
         }, 120);
@@ -151,8 +166,10 @@ export default function Terminal({ locale }: { locale: Locale }) {
   function run(raw: string) {
     const trimmed = raw.trim();
     if (!trimmed) return;
-    // A new command ends a running `yes` flood instead of interleaving.
-    if (yesRef.current) { clearInterval(yesRef.current); yesRef.current = null; }
+    if (busy) {
+      setLines((prev) => [...prev, `${prompt()} ${trimmed}`, zh ? 'bash: 有指令執行中，Ctrl+C 中斷後再試' : 'bash: a command is running — Ctrl+C to interrupt'].slice(-80));
+      return;
+    }
     setHistory((prev) => [...prev, trimmed]);
     setHistIdx(-1);
     const out: string[] = [`${prompt()} ${trimmed}`];
@@ -278,6 +295,9 @@ export default function Terminal({ locale }: { locale: Locale }) {
               setLines([]);
             } else if (e.key === 'c' && e.ctrlKey) {
               if (yesRef.current) { clearInterval(yesRef.current); yesRef.current = null; }
+              pendingRef.current.forEach(clearTimeout);
+              pendingRef.current = [];
+              setBusy(false);
               setLines((prev) => [...prev, `${prompt()} ${value}^C`].slice(-80));
               setValue('');
             }
@@ -288,9 +308,9 @@ export default function Terminal({ locale }: { locale: Locale }) {
           placeholder="help"
         />
       </form>
-      {game === 'snake' && <SnakeGame onClose={() => setGame(null)} />}
-      {game === 'tetris' && <TetrisGame onClose={() => setGame(null)} />}
-      {game === '2048' && <Game2048 onClose={() => setGame(null)} />}
+      {game === 'snake' && <SnakeGame onClose={closeGame} options={gameOptions} zh={zh} />}
+      {game === 'tetris' && <TetrisGame onClose={closeGame} options={gameOptions} zh={zh} />}
+      {game === '2048' && <Game2048 onClose={closeGame} options={gameOptions} zh={zh} />}
       {egg && (
         <div className={`egg-run egg-${egg}`} aria-hidden="true">
           <pre>{egg === 'sl' ? TRAIN : NYANCAT}</pre>
