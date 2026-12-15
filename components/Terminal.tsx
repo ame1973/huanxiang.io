@@ -130,9 +130,52 @@ function displayPath(cwd: string): string {
 const COMMANDS = [
   'help', 'man', 'ls', 'cd', 'pwd', 'cat', 'head', 'tail', 'tree', 'find', 'grep',
   'wc', 'file', 'stat', 'du', 'df', 'echo', 'whoami', 'hostname', 'uname', 'date',
-  'uptime', 'id', 'env', 'history', 'clear', 'open', 'which', 'type', 'ps', 'free',
-  'lang', 'reboot', 'contact', 'products', 'exit',
+  'uptime', 'id', 'env', 'printenv', 'history', 'clear', 'open', 'xdg-open', 'which',
+  'type', 'ps', 'free', 'sort', 'uniq', 'lang', 'reboot', 'contact', 'products', 'exit',
+  'sudo', 'rm', 'mkdir', 'touch', 'cp', 'mv', 'chmod', 'vim', 'nano', 'top', 'ping', 'curl', 'ssh',
 ];
+
+function tokenize(input: string): string[] {
+  const tokens: string[] = [];
+  let cur = '';
+  let quote: string | null = null;
+  let started = false;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quote) {
+      if (ch === quote) quote = null;
+      else if (ch === '\\' && quote === '"' && i + 1 < input.length) cur += input[++i];
+      else cur += ch;
+    } else if (ch === '"' || ch === "'") { quote = ch; started = true; }
+    else if (ch === '\\' && i + 1 < input.length) { cur += input[++i]; started = true; }
+    else if (/\s/.test(ch)) {
+      if (started || cur) { tokens.push(cur); cur = ''; started = false; }
+    } else { cur += ch; started = true; }
+  }
+  if (started || cur) tokens.push(cur);
+  return tokens;
+}
+
+function splitTopLevel(input: string, separators: string[]): { text: string; op: string | null }[] {
+  const parts: { text: string; op: string | null }[] = [];
+  let cur = '';
+  let quote: string | null = null;
+  let op: string | null = null;
+  for (let i = 0; i < input.length; i++) {
+    const ch = input[i];
+    if (quote) { cur += ch; if (ch === quote) quote = null; continue; }
+    if (ch === '"' || ch === "'") { quote = ch; cur += ch; continue; }
+    const sep = separators.find((x) => input.startsWith(x, i) && !(x === '|' && input[i + 1] === '|'));
+    if (sep) {
+      parts.push({ text: cur, op });
+      op = sep;
+      cur = '';
+      i += sep.length - 1;
+    } else cur += ch;
+  }
+  parts.push({ text: cur, op });
+  return parts;
+}
 
 export default function Terminal({ locale }: { locale: Locale }) {
   const [lines, setLines] = useState<string[]>([]);
@@ -145,6 +188,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
   const startedRef = useRef(false);
   const timersRef = useRef<ReturnType<typeof setTimeout>[]>([]);
   const bootTimeRef = useRef(Date.now());
+  const prevCwdRef = useRef(HOME);
   const fsRef = useRef<Node>(buildFs(locale));
   const zh = locale !== 'en';
 
@@ -186,28 +230,38 @@ export default function Terminal({ locale }: { locale: Locale }) {
     return `huanxiang@portal:${displayPath(cwd)}$`;
   }
 
-  function runSingle(rawCmd: string, currentCwd: string, out: string[]): string {
+  function runSingle(
+    rawCmd: string,
+    currentCwd: string,
+    out: string[],
+    ctx: { stdin?: string[]; historyList: string[]; ok: boolean } = { historyList: history, ok: true },
+  ): string {
     const fs = fsRef.current;
     const trimmed = rawCmd.trim();
     if (!trimmed) return currentCwd;
-    const tokens = trimmed.split(/\s+/);
+    if (/>/.test(trimmed.replace(/"[^"]*"|'[^']*'/g, ''))) {
+      out.push(zh ? 'bash: 唯讀檔案系統，唔可以寫入' : 'bash: read-only file system');
+      ctx.ok = false;
+      return currentCwd;
+    }
+    const tokens = tokenize(trimmed);
     const cmd = tokens[0];
     const args = tokens.slice(1);
     const argPath = args.filter((a) => !a.startsWith('-'))[0] ?? '';
     const flags = args.filter((a) => a.startsWith('-')).join('');
 
-    const noSuch = (p: string) => out.push(`${cmd}: ${p}: No such file or directory`);
+    const noSuch = (p: string) => { ctx.ok = false; out.push(`${cmd}: ${p}: No such file or directory`); };
     const nodeAt = (p: string) => lookup(fs, resolve(currentCwd, p));
 
     // ./executable → jump
     if (cmd.startsWith('./') || cmd.startsWith('/')) {
       const node = nodeAt(cmd);
-      if (!node) out.push(`bash: ${cmd}: No such file or directory`);
+      if (!node) { ctx.ok = false; out.push(`bash: ${cmd}: No such file or directory`); }
       else if (node.type === 'exec') {
         out.push(`opening ${node.label} …`);
         window.open(node.url, '_blank', 'noopener');
-      } else if (node.type === 'dir') out.push(`bash: ${cmd}: Is a directory`);
-      else out.push(`bash: ${cmd}: Permission denied`);
+      } else if (node.type === 'dir') { ctx.ok = false; out.push(`bash: ${cmd}: Is a directory`); }
+      else { ctx.ok = false; out.push(`bash: ${cmd}: Permission denied`); }
       return currentCwd;
     }
 
@@ -223,7 +277,8 @@ export default function Terminal({ locale }: { locale: Locale }) {
           '  echo <text>         history          clear',
           '  open <name>         ./visit  ./github   (in a product dir)',
           '  lang zh|en          reboot           contact',
-          zh ? '提示：Tab 補全，↑↓ 翻歷史，Ctrl+L 清屏' : 'tips: Tab completes, ↑↓ history, Ctrl+L clears',
+          '  cd -                cat README.md | grep Go',
+          zh ? '提示：Tab 補全，↑↓ 翻歷史，Ctrl+L 清屏，支援 | ; && ||' : 'tips: Tab completes, ↑↓ history, Ctrl+L clears; | ; && || work',
         );
         break;
       case 'man':
@@ -233,11 +288,15 @@ export default function Terminal({ locale }: { locale: Locale }) {
         out.push(currentCwd);
         break;
       case 'cd': {
-        const target = resolve(currentCwd, argPath || '~');
-        const node = lookup(fs, target);
-        if (!node) out.push(`bash: cd: ${argPath}: No such file or directory`);
-        else if (node.type !== 'dir') out.push(`bash: cd: ${argPath}: Not a directory`);
-        else return target;
+        const dest = args[0] === '-' ? prevCwdRef.current : resolve(currentCwd, args[0] || '~');
+        const node = lookup(fs, dest);
+        if (!node) { ctx.ok = false; out.push(`bash: cd: ${args[0]}: No such file or directory`); }
+        else if (node.type !== 'dir') { ctx.ok = false; out.push(`bash: cd: ${args[0]}: Not a directory`); }
+        else {
+          prevCwdRef.current = currentCwd;
+          if (args[0] === '-') out.push(dest);
+          return dest;
+        }
         break;
       }
       case 'ls': {
@@ -251,7 +310,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
             const child = node.children[name];
             const perm = child.type === 'dir' ? 'drwxr-xr-x' : child.type === 'exec' ? '-rwxr-xr-x' : '-rw-r--r--';
             const size = child.type === 'file' ? child.body.length : 4096;
-            out.push(`${perm} 1 huanxiang huanxiang ${String(size).padStart(6)} Dec 15 00:00 ${name}${child.type === 'dir' ? '/' : child.type === 'exec' ? '*' : ''}`);
+            out.push(`${perm} 1 huanxiang huanxiang ${String(size).padStart(6)} ${new Date().toLocaleString('en-US', { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })} ${name}${child.type === 'dir' ? '/' : child.type === 'exec' ? '*' : ''}`);
           }
         } else {
           out.push(names.map((n) => {
@@ -262,7 +321,11 @@ export default function Terminal({ locale }: { locale: Locale }) {
         break;
       }
       case 'cat': {
-        if (!args.length) { out.push(zh ? '用法：cat <檔案>' : 'usage: cat <file>'); break; }
+        if (!args.length) {
+          if (ctx.stdin) out.push(...ctx.stdin);
+          else { ctx.ok = false; out.push(zh ? '用法：cat <檔案>' : 'usage: cat <file>'); }
+          break;
+        }
         for (const a of args) {
           const node = nodeAt(a);
           if (!node) noSuch(a);
@@ -274,10 +337,21 @@ export default function Terminal({ locale }: { locale: Locale }) {
       }
       case 'head':
       case 'tail': {
-        const node = argPath ? nodeAt(argPath) : null;
-        if (!node || node.type !== 'file') { noSuch(argPath); break; }
-        const all = node.body.split('\n');
-        out.push(...(cmd === 'head' ? all.slice(0, 10) : all.slice(-10)));
+        let count = 10;
+        const rest: string[] = [];
+        for (let i = 0; i < args.length; i++) {
+          if (args[i] === '-n' && args[i + 1]) { count = Math.max(0, parseInt(args[++i], 10) || 0); }
+          else if (/^-\d+$/.test(args[i])) count = parseInt(args[i].slice(1), 10);
+          else rest.push(args[i]);
+        }
+        let all: string[] | null = null;
+        if (rest[0]) {
+          const node = nodeAt(rest[0]);
+          if (!node || node.type !== 'file') { noSuch(rest[0]); break; }
+          all = node.body.split('\n');
+        } else if (ctx.stdin) all = ctx.stdin;
+        if (!all) { ctx.ok = false; out.push(zh ? `用法：${cmd} [-n N] <檔案>` : `usage: ${cmd} [-n N] <file>`); break; }
+        out.push(...(cmd === 'head' ? all.slice(0, count) : count === 0 ? [] : all.slice(-count)));
         break;
       }
       case 'tree': {
@@ -299,28 +373,66 @@ export default function Terminal({ locale }: { locale: Locale }) {
         break;
       }
       case 'find': {
-        const base = argPath ? resolve(currentCwd, argPath) : currentCwd;
+        const nameIdx = args.indexOf('-name');
+        const pattern = nameIdx >= 0 ? (args[nameIdx + 1] ?? '') : '';
+        const startPath = args.find((a, i) => !a.startsWith('-') && i !== nameIdx + 1) ?? '';
+        const base = startPath ? resolve(currentCwd, startPath) : currentCwd;
         const node = lookup(fs, base);
-        if (!node) { noSuch(argPath); break; }
+        if (!node) { noSuch(startPath); break; }
+        const re = pattern ? new RegExp('^' + pattern.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$') : null;
         const walk = (n: Node, p: string) => {
-          out.push(p);
+          if (!re || re.test(p.split('/').pop() ?? '')) out.push(p);
           if (n.type === 'dir') for (const name of Object.keys(n.children).sort()) walk(n.children[name], `${p}/${name}`);
         };
         walk(node, displayPath(base));
         break;
       }
       case 'grep': {
-        const [pattern, file] = args;
-        const node = file ? nodeAt(file) : null;
-        if (!pattern || !node || node.type !== 'file') { out.push(zh ? '用法：grep <文字> <檔案>' : 'usage: grep <text> <file>'); break; }
-        const hits = node.body.split('\n').filter((l) => l.toLowerCase().includes(pattern.toLowerCase()));
+        const gflags = args.filter((a) => a.startsWith('-')).join('');
+        const [pattern, file] = args.filter((a) => !a.startsWith('-'));
+        if (!pattern) { ctx.ok = false; out.push(zh ? '用法：grep [-inr] <文字> [檔案]' : 'usage: grep [-inr] <text> [file]'); break; }
+        const match = (l: string) => gflags.includes('i') ? l.toLowerCase().includes(pattern.toLowerCase()) : l.includes(pattern);
+        const hits: string[] = [];
+        const scan = (lines: string[], prefix: string) =>
+          lines.forEach((l, i) => { if (match(l)) hits.push(`${prefix}${gflags.includes('n') ? `${i + 1}:` : ''}${l}`); });
+        if (file) {
+          const node = nodeAt(file);
+          if (!node) { noSuch(file); break; }
+          if (node.type === 'file') scan(node.body.split('\n'), '');
+          else if (node.type === 'dir' && gflags.includes('r')) {
+            const walk = (n: Node, p: string) => {
+              if (n.type === 'file') scan(n.body.split('\n'), `${p}:`);
+              else if (n.type === 'dir') for (const name of Object.keys(n.children).sort()) walk(n.children[name], `${p}/${name}`);
+            };
+            walk(node, file.replace(/\/$/, ''));
+          } else { ctx.ok = false; out.push(`grep: ${file}: Is a directory`); break; }
+        } else if (ctx.stdin) scan(ctx.stdin, '');
+        else { ctx.ok = false; out.push(zh ? '用法：grep [-inr] <文字> [檔案]' : 'usage: grep [-inr] <text> [file]'); break; }
+        if (!hits.length) ctx.ok = false;
         out.push(...(hits.length ? hits : [zh ? '（冇結果）' : '(no matches)']));
         break;
       }
       case 'wc': {
+        if (!argPath && ctx.stdin) {
+          const text = ctx.stdin.join('\n');
+          out.push(` ${ctx.stdin.length} ${text.split(/\s+/).filter(Boolean).length} ${text.length}`);
+          break;
+        }
         const node = argPath ? nodeAt(argPath) : null;
         if (!node || node.type !== 'file') { noSuch(argPath); break; }
-        out.push(` ${node.body.split('\n').length} ${node.body.split(/\s+/).length} ${node.body.length} ${argPath}`);
+        out.push(` ${node.body.split('\n').length} ${node.body.split(/\s+/).filter(Boolean).length} ${node.body.length} ${argPath}`);
+        break;
+      }
+      case 'sort':
+      case 'uniq': {
+        let lines: string[] | null = null;
+        if (argPath) {
+          const node = nodeAt(argPath);
+          if (!node || node.type !== 'file') { noSuch(argPath); break; }
+          lines = node.body.split('\n');
+        } else if (ctx.stdin) lines = [...ctx.stdin];
+        if (!lines) { ctx.ok = false; out.push(zh ? `用法：${cmd} <檔案>` : `usage: ${cmd} <file>`); break; }
+        out.push(...(cmd === 'sort' ? lines.sort() : lines.filter((l, i) => i === 0 || l !== lines![i - 1])));
         break;
       }
       case 'file': {
@@ -346,7 +458,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
         out.push('Filesystem      Size  Used Avail Use% Mounted on', '/dev/portal      20G  3.1G   16G  17% /');
         break;
       case 'echo':
-        out.push(args.join(' ').replace('$HOME', HOME).replace('$USER', 'huanxiang').replace('$PWD', currentCwd));
+        out.push(args.map((a) => (a === '~' ? HOME : a.startsWith('~/') ? HOME + a.slice(1) : a)).join(' ').replaceAll('$HOME', HOME).replaceAll('$USER', 'huanxiang').replaceAll('$PWD', currentCwd).replaceAll('$OLDPWD', prevCwdRef.current));
         break;
       case 'whoami':
         out.push('HuanXiang / Jimmy', content[locale].tagline);
@@ -379,7 +491,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
         out.push('               total        used        free', 'Mem:           16384        2048       14336');
         break;
       case 'history':
-        history.forEach((h, i) => out.push(`  ${i + 1}  ${h}`));
+        ctx.historyList.forEach((h, i) => out.push(`  ${i + 1}  ${h}`));
         break;
       case 'which':
       case 'type':
@@ -388,11 +500,11 @@ export default function Terminal({ locale }: { locale: Locale }) {
       case 'open':
       case 'xdg-open': {
         const name = (args[0] ?? '').toLowerCase();
-        const p = content[locale].products.find((x) => x.id.startsWith(name) || x.name.toLowerCase().includes(name));
-        const dev = content[locale].inDevProjects.find((x) => x.dir.includes(name));
+        const p = name ? content[locale].products.find((x) => x.id.startsWith(name) || x.name.toLowerCase().includes(name)) : undefined;
+        const dev = name ? content[locale].inDevProjects.find((x) => x.dir.includes(name)) : undefined;
         if (p) { out.push(`opening ${p.site.replace('https://', '')} …`); window.open(p.site, '_blank', 'noopener'); }
         else if (dev) { out.push('opening github.com …'); window.open(dev.repo, '_blank', 'noopener'); }
-        else out.push(zh ? '用法：open nexa | open eva' : 'usage: open nexa | open eva');
+        else { ctx.ok = false; out.push(zh ? '用法：open nexa | open eva' : 'usage: open nexa | open eva'); }
         break;
       }
       case 'products':
@@ -440,7 +552,7 @@ export default function Terminal({ locale }: { locale: Locale }) {
         out.push(zh ? '你已經喺入面喇。' : 'you are already inside.');
         break;
       default:
-        out.push(`bash: ${cmd}: command not found — try "help"`);
+        ctx.ok = false; out.push(`bash: ${cmd}: command not found — try "help"`);
     }
     return currentCwd;
   }
@@ -452,8 +564,21 @@ export default function Terminal({ locale }: { locale: Locale }) {
     setHistIdx(-1);
     const out: string[] = [`${prompt()} ${trimmed}`];
     let current = cwd;
-    for (const part of trimmed.split('&&')) {
-      current = runSingle(part, current, out);
+    let lastOk = true;
+    const historyList = [...history, trimmed];
+    for (const segment of splitTopLevel(trimmed, ['&&', '||', ';'])) {
+      if (!segment.text.trim()) continue;
+      if (segment.op === '&&' && !lastOk) continue;
+      if (segment.op === '||' && lastOk) continue;
+      const stages = splitTopLevel(segment.text, ['|']).map((x) => x.text);
+      let stdin: string[] | undefined;
+      stages.forEach((stage, i) => {
+        const stageOut: string[] = [];
+        const ctx = { stdin, historyList, ok: true };
+        current = runSingle(stage, current, i === stages.length - 1 ? out : stageOut, ctx);
+        lastOk = ctx.ok;
+        stdin = stageOut;
+      });
     }
     setCwd(current);
     setLines((prev) => [...prev, ...out].slice(-80));
