@@ -1,7 +1,7 @@
 {
   "dependencies": {
     "@fontsource/jetbrains-mono": "^5.3.1",
-    "figlet": "^1.13.0",
+    "figlet": "^1.13.2",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
